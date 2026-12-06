@@ -1,3 +1,5 @@
+using System.Reflection;
+
 using Spectre.Console;
 
 namespace BBDevPulse.Presentation;
@@ -7,8 +9,7 @@ namespace BBDevPulse.Presentation;
 /// </summary>
 internal static class SpectreStartupPresenter
 {
-    private const int WideLayoutWidth = 80;
-
+    /// <summary>Writes the startup banner and the running application's version.</summary>
     public static void Render()
     {
         var width = AnsiConsole.Profile.Width;
@@ -32,6 +33,12 @@ internal static class SpectreStartupPresenter
             AnsiConsole.MarkupLine("[grey]  Console, HTML and PDF reports.[/]");
         }
 
+        var assembly = typeof(SpectreStartupPresenter).Assembly;
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? "unknown";
+        AnsiConsole.WriteLine($"  Version {version}");
         AnsiConsole.WriteLine();
     }
+
+    private const int WideLayoutWidth = 80;
 }
