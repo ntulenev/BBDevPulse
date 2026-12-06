@@ -419,4 +419,9 @@ FodyWeavers.xsd
 *.msi
 *.msix
 *.msm
+
+# Local application settings and credentials
+appsettings.json
+appsettings.*.json
+!/BBDevPulse/appsettings.example.json
 *.msp

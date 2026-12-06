@@ -23,17 +23,13 @@ internal sealed class BitbucketOptionsValidator : IValidateOptions<BitbucketOpti
 
         var errors = new List<string>();
 
-        if (string.IsNullOrWhiteSpace(options.FromDate) && string.IsNullOrWhiteSpace(options.ToDate))
+        try
         {
-            if (!options.Days.HasValue || options.Days.Value <= 0)
-            {
-                errors.Add("Bitbucket:Days must be greater than 0 when Bitbucket:FromDate and Bitbucket:ToDate are not configured.");
-            }
+            _ = ReportCalendar.FromOptions(options);
         }
-
-        if (string.IsNullOrWhiteSpace(options.FromDate) != string.IsNullOrWhiteSpace(options.ToDate))
+        catch (FormatException exception)
         {
-            errors.Add("Bitbucket:FromDate and Bitbucket:ToDate must be configured together.");
+            errors.Add(exception.Message);
         }
 
         if (options.PageLength <= 0)

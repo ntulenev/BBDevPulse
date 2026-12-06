@@ -23,8 +23,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="appsettings.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <None Update="appsettings.example.json">
+      <TargetPath>appsettings.json</TargetPath>
+      <CopyToOutputDirectory Condition="!Exists('appsettings.Local.json')">Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </None>
+    <None Update="appsettings.Local.json">
+      <TargetPath>appsettings.json</TargetPath>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </None>
   </ItemGroup>
 
@@ -33,7 +40,5 @@
       LogicalName="BBDevPulse.HtmlTemplates.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Demo\people.csv" LogicalName="BBDevPulse.Demo.people.csv" />
   </ItemGroup>
-
-  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
 
 </Project>

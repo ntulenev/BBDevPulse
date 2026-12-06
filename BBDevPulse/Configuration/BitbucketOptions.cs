@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace BBDevPulse.Configuration;
 
 /// <summary>
@@ -11,13 +9,6 @@ public sealed class BitbucketOptions
     /// Uses the built-in synthetic report instead of Bitbucket and people CSV data.
     /// </summary>
     public bool DemoMode { get; init; }
-
-    /// <summary>
-    /// Configuration section name.
-    /// </summary>
-#pragma warning disable CA1707 // Identifiers should not contain underscores
-    public const string SECTION_NAME = "Bitbucket";
-#pragma warning restore CA1707 // Identifiers should not contain underscores
 
     /// <summary>
     /// Lookback window in days.
@@ -161,7 +152,7 @@ public sealed class BitbucketOptions
     /// <returns>Parameters for the report.</returns>
     public Models.ReportParameters CreateReportParameters(string? teamFilter = null)
     {
-        var (filterDate, toDateExclusive) = ResolveDateRange();
+        var calendar = ReportCalendar.FromOptions(this);
         var workspace = new Models.Workspace(Workspace);
         var repoNameFilter = new Models.RepoNameFilter(RepoNameFilter);
         var repoNameList = (RepoNameList ?? [])
@@ -172,21 +163,8 @@ public sealed class BitbucketOptions
             .Where(entry => !string.IsNullOrWhiteSpace(entry))
             .Select(entry => new Models.BranchName(entry))
             .ToList();
-        DateOnly[] excludedDays = ExcludedDays is null
-            ? []
-            : [.. ExcludedDays
-                .Where(static day => !string.IsNullOrWhiteSpace(day))
-                .Select(static day => ParseExcludedDay(day.Trim()))
-                .Distinct()];
-        DateOnly[] forcedIncludeDates = ForcedIncludeDates is null
-            ? []
-            : [.. ForcedIncludeDates
-                .Where(static day => !string.IsNullOrWhiteSpace(day))
-                .Select(static day => ParseExcludedDay(day.Trim(), "forced include date"))
-                .Distinct()];
-
         return new Models.ReportParameters(
-            filterDate,
+            calendar.From,
             workspace,
             repoNameFilter,
             repoNameList,
@@ -194,56 +172,19 @@ public sealed class BitbucketOptions
             PrTimeFilterMode,
             branchNameList,
             ExcludeWeekend,
-            excludedDays,
+            calendar.ExcludedDays,
             PullRequestSizeMode,
             teamFilter,
             ShowDeveloperUuidInStats,
             ShowAllDetailsForDevelopers,
-            toDateExclusive,
-            forcedIncludeDates: forcedIncludeDates);
+            calendar.ToExclusive,
+            forcedIncludeDates: calendar.ForcedIncludeDates);
     }
 
-    private (DateTimeOffset FilterDate, DateTimeOffset? ToDateExclusive) ResolveDateRange()
-    {
-        if (!string.IsNullOrWhiteSpace(FromDate) || !string.IsNullOrWhiteSpace(ToDate))
-        {
-            if (string.IsNullOrWhiteSpace(FromDate) || string.IsNullOrWhiteSpace(ToDate))
-            {
-                throw new FormatException("Both FromDate and ToDate must be configured together.");
-            }
-
-            var fromDate = ParseExcludedDay(FromDate.Trim());
-            var toDate = ParseExcludedDay(ToDate.Trim());
-            if (toDate < fromDate)
-            {
-                throw new FormatException($"ToDate '{toDate:yyyy-MM-dd}' must be on or after FromDate '{fromDate:yyyy-MM-dd}'.");
-            }
-
-            return (
-                new DateTimeOffset(fromDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
-                new DateTimeOffset(toDate.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
-        }
-
-        if (!Days.HasValue || Days.Value <= 0)
-        {
-            throw new FormatException("Days must be greater than 0 when FromDate and ToDate are not configured.");
-        }
-
-        return (DateTimeOffset.UtcNow.AddDays(-Days.Value), null);
-    }
-
-    private static DateOnly ParseExcludedDay(string value, string label = "excluded day")
-    {
-        if (DateOnly.TryParseExact(value, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
-        {
-            return day;
-        }
-
-        if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day))
-        {
-            return day;
-        }
-
-        throw new FormatException($"Invalid {label} '{value}'. Expected dd.MM.yyyy or yyyy-MM-dd.");
-    }
+    /// <summary>
+    /// Configuration section name.
+    /// </summary>
+#pragma warning disable CA1707 // Identifiers should not contain underscores
+    public const string SECTION_NAME = "Bitbucket";
+#pragma warning restore CA1707 // Identifiers should not contain underscores
 }

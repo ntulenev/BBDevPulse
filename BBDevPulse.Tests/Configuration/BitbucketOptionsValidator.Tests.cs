@@ -134,11 +134,35 @@ public sealed class BitbucketOptionsValidatorTests
         result.Failures.Should().Contain("Bitbucket:FromDate and Bitbucket:ToDate must be configured together.");
     }
 
-    private static BitbucketOptions CreateValidOptions()
+    [Theory]
+    [InlineData("2026-02-30", "2026-03-01", null, null, 7, "FromDate")]
+    [InlineData("2026-03-02", "2026-03-01", null, null, 7, "ToDate")]
+    [InlineData("2026-03-02", "9999-12-31", null, null, 7, "ToDate")]
+    [InlineData(null, null, "2026-02-30", null, 7, "excluded day")]
+    [InlineData(null, null, null, "2026-02-30", 7, "forced include date")]
+    [InlineData(null, null, null, null, int.MaxValue, "Days")]
+    public void ValidateRejectsInvalidReportCalendar(
+        string? from, string? to, string? excluded, string? included, int days,
+        string expectedSetting)
+    {
+        var options = CreateValidOptions(from, to, excluded, included, days);
+
+        var result = new BitbucketOptionsValidator().Validate(null, options);
+
+        result.Failures.Should().ContainSingle().Which.Should().Contain(expectedSetting);
+    }
+
+    private static BitbucketOptions CreateValidOptions(
+        string? from = null, string? to = null, string? excluded = null,
+        string? included = null, int days = 7)
     {
         return new BitbucketOptions
         {
-            Days = 7,
+            Days = days,
+            FromDate = from,
+            ToDate = to,
+            ExcludedDays = excluded is null ? [] : [excluded],
+            ForcedIncludeDates = included is null ? [] : [included],
             Workspace = "workspace",
             PageLength = 25,
             PullRequestConcurrency = 2,

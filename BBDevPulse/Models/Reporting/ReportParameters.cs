@@ -94,12 +94,8 @@ public sealed class ReportParameters
         ShowAllDetailsForDevelopers = showAllDetailsForDevelopers;
         ToDateExclusive = toDateExclusive;
         IsDemo = isDemo;
-        ExcludedDays = excludedDays is null
-            ? new HashSet<DateOnly>().ToFrozenSet()
-            : new HashSet<DateOnly>(excludedDays).ToFrozenSet();
-        ForcedIncludeDates = forcedIncludeDates is null
-            ? new HashSet<DateOnly>().ToFrozenSet()
-            : new HashSet<DateOnly>(forcedIncludeDates).ToFrozenSet();
+        ExcludedDays = excludedDays?.ToFrozenSet() ?? FrozenSet<DateOnly>.Empty;
+        ForcedIncludeDates = forcedIncludeDates?.ToFrozenSet() ?? FrozenSet<DateOnly>.Empty;
     }
 
     /// <summary>
