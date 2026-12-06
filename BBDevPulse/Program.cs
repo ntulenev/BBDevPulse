@@ -25,8 +25,7 @@ SpectreStartupPresenter.Render();
 using var host = Host.CreateDefaultBuilder(args)
     .ConfigureAppConfiguration(static (__, config) =>
     {
-        _ = config.SetBasePath(AppContext.BaseDirectory)
-             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false);
+        _ = config.SetBasePath(AppContext.BaseDirectory);
     })
     .ConfigureServices((context, services) =>
     {
@@ -101,7 +100,7 @@ try
     await host.Services.GetRequiredService<IReportRunner>()
         .RunAsync(shutdown.Token).ConfigureAwait(false);
 }
-catch (PeopleCsvFormatException exception)
+catch (Exception exception) when (exception is OptionsValidationException or PeopleCsvFormatException)
 {
     Console.Error.WriteLine(exception.Message);
     Environment.ExitCode = 1;

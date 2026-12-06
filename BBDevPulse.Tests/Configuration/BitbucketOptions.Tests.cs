@@ -275,7 +275,7 @@ public sealed class BitbucketOptionsTests
 
         // Assert
         act.Should().Throw<FormatException>()
-            .WithMessage("Both FromDate and ToDate must be configured together.");
+            .WithMessage("Bitbucket:FromDate and Bitbucket:ToDate must be configured together.");
     }
 
     [Fact(DisplayName = "CreateReportParameters throws when ToDate is before FromDate")]
