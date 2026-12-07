@@ -95,6 +95,9 @@ public sealed class SpectreReportPresenterTests
             ? "ShowAllDetailsForDevelopers is true"
             : "ShowAllDetailsForDevelopers is false");
         output.Should().Contain(configured ? "type false" : "type true");
+        output.Should().Contain(expected
+            ? "Selected for this run: include per-developer details (true)."
+            : "Selected for this run: skip per-developer details (false).");
     }
 
     [Fact]
@@ -110,6 +113,31 @@ public sealed class SpectreReportPresenterTests
         });
 
         output.Should().Contain("Please enter true or false.");
+        output.Should().Contain("Selected for this run:", Exactly.Once())
+            .And.Contain("skip per-developer details (false).");
+    }
+
+    [Theory]
+    [InlineData(false, "", false)]
+    [InlineData(true, "", true)]
+    [InlineData(false, "true", true)]
+    [InlineData(true, "false", false)]
+    public void SelectMainMetricsOnTopUsesConfiguredValueOrOverride(
+        bool configured, string input, bool expected)
+    {
+        var presenter = CreateSut();
+        var output = TestConsoleRunner.Run(console =>
+        {
+            _ = console.Interactive();
+            console.Input.PushTextWithEnter(input);
+            presenter.SelectMainMetricsOnTop(configured).Should().Be(expected);
+        });
+
+        output.Should().Contain(configured
+            ? "ShowMainMetricsOnTop is true" : "ShowMainMetricsOnTop is false");
+        output.Should().Contain(expected
+            ? "Selected for this run: show main metrics on top (true)."
+            : "Selected for this run: skip the main metrics summary (false).");
     }
 
     [Fact(DisplayName = "Team menu shows counts and selected team members with grades")]

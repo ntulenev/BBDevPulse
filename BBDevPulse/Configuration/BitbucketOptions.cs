@@ -131,6 +131,11 @@ public sealed class BitbucketOptions
     public bool ShowAllDetailsForDevelopers { get; init; }
 
     /// <summary>
+    /// Shows a summary of the main metrics at the top of the report.
+    /// </summary>
+    public bool ShowMainMetricsOnTop { get; init; }
+
+    /// <summary>
     /// HTML report output options.
     /// </summary>
     public HtmlOptions Html { get; init; } = new();
@@ -151,16 +156,17 @@ public sealed class BitbucketOptions
     /// <param name="teamFilter">Team selected from the people CSV.</param>
     /// <returns>Parameters for the report.</returns>
     public Models.ReportParameters CreateReportParameters(string? teamFilter = null) =>
-        CreateReportParameters(teamFilter, ShowAllDetailsForDevelopers);
+        CreateReportParameters(teamFilter, ShowAllDetailsForDevelopers, ShowMainMetricsOnTop);
 
     /// <summary>
     /// Builds report parameters using the detail level selected at startup.
     /// </summary>
     /// <param name="teamFilter">Team selected from the people CSV.</param>
     /// <param name="showDeveloperDetails">Whether to include developer details.</param>
+    /// <param name="showMainMetricsOnTop">Whether to show the main metrics first.</param>
     /// <returns>Parameters for this run.</returns>
     internal Models.ReportParameters CreateReportParameters(
-        string? teamFilter, bool showDeveloperDetails)
+        string? teamFilter, bool showDeveloperDetails, bool showMainMetricsOnTop)
     {
         var calendar = ReportCalendar.FromOptions(this);
         var workspace = new Models.Workspace(Workspace);
@@ -188,7 +194,8 @@ public sealed class BitbucketOptions
             ShowDeveloperUuidInStats,
             showDeveloperDetails,
             calendar.ToExclusive,
-            forcedIncludeDates: calendar.ForcedIncludeDates);
+            forcedIncludeDates: calendar.ForcedIncludeDates,
+            showMainMetricsOnTop: showMainMetricsOnTop);
     }
 
     /// <summary>

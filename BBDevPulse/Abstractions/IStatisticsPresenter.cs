@@ -8,6 +8,12 @@ namespace BBDevPulse.Abstractions;
 public interface IStatisticsPresenter
 {
     /// <summary>
+    /// Renders the main metrics in a single panel.
+    /// </summary>
+    /// <param name="reportData">Report with the selected scope and date window.</param>
+    void RenderMainMetrics(ReportData reportData);
+
+    /// <summary>
     /// Renders pull request throughput statistics.
     /// </summary>
     /// <param name="reportData">Report data.</param>

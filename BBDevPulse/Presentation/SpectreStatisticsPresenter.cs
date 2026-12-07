@@ -32,6 +32,21 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
     }
 
     /// <inheritdoc />
+    public void RenderMainMetrics(ReportData reportData)
+    {
+        ArgumentNullException.ThrowIfNull(reportData);
+        var grid = new Grid().AddColumns(3);
+        foreach (var row in MainMetrics.GetRows(reportData, _statisticsCalculator))
+        {
+            _ = grid.AddRow(row.Select(metric =>
+                $"[grey]{metric.Label}[/]\n[bold]{metric.Value}[/]").ToArray());
+        }
+
+        AnsiConsole.Write(new Panel(new Rows(new Markup(MainMetrics.Caption), grid))
+            .Header(MainMetrics.Title).RoundedBorder());
+    }
+
+    /// <inheritdoc />
     public void RenderPrThroughputStats(ReportData reportData)
     {
         ArgumentNullException.ThrowIfNull(reportData);

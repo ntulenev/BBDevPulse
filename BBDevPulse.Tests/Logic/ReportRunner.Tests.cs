@@ -22,6 +22,7 @@ public sealed class ReportRunnerTests
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         var settingsShown = false;
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()))
             .Callback(() => settingsShown = true);
         presenter.Setup(x => x.ConfirmStart())
@@ -287,9 +288,11 @@ public sealed class ReportRunnerTests
             .Callback<ReportParameters, string, string?, string?>((parameters, _, _, _) =>
             {
                 parameters.ShowAllDetailsForDevelopers.Should().BeTrue();
+                parameters.ShowMainMetricsOnTop.Should().BeTrue();
                 authRequests.Should().Be(0);
             });
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(true);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
         presenter.Setup(x => x.AnnounceAuthAsync(
                 It.Is<Func<CancellationToken, Task<AuthUser>>>(fetchUser => fetchUser != null),
@@ -437,6 +440,7 @@ public sealed class ReportRunnerTests
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()));
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
         presenter.Setup(x => x.AnnounceAuthAsync(
                 It.Is<Func<CancellationToken, Task<AuthUser>>>(fetchUser => fetchUser != null),
@@ -557,6 +561,7 @@ public sealed class ReportRunnerTests
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()));
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.SelectTeamFilter(It.Is<IReadOnlyList<TeamFilterOption>>(teams =>
                 teams.Count == 1 && teams[0].Name == "Core Platform" &&
                 teams[0].Members.Count == 1 && teams[0].Members[0].Name == "Alice" &&
@@ -670,6 +675,7 @@ public sealed class ReportRunnerTests
 
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.RenderRunSettings(
             It.Is<ReportParameters>(parameters => parameters.TeamFilter == "Core"),
             "user",

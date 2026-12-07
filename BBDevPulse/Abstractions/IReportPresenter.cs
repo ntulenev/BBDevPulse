@@ -44,6 +44,13 @@ public interface IReportPresenter
     bool SelectDeveloperDetails(bool configuredValue);
 
     /// <summary>
+    /// Selects whether the report opens with its main metrics.
+    /// </summary>
+    /// <param name="configuredValue">The configured default for this run.</param>
+    /// <returns>Whether to display the summary.</returns>
+    bool SelectMainMetricsOnTop(bool configuredValue);
+
+    /// <summary>
     /// Lets the user choose one of the teams found in the people CSV, or all teams.
     /// </summary>
     /// <param name="teams">Distinct teams and their members.</param>

@@ -48,6 +48,29 @@
       margin: 10px auto 28px;
     }
 
+    .main-metrics {
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .main-metrics h2 { margin: 0; font-size: 1.2rem; }
+    .main-metrics p { margin: 2px 0 12px; color: var(--muted); font-size: .85rem; }
+    .main-metrics dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 24px;
+      margin: 0;
+    }
+    .main-metrics dl div { border-top: 1px solid var(--border); padding-top: 4px; }
+    .main-metrics dt { color: var(--muted); font-size: .82rem; }
+    .main-metrics dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    @media (max-width: 480px) {
+      .main-metrics dl { gap: 8px; }
+    }
+
     .hero {
       padding: 18px 20px;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -338,6 +361,7 @@
 </head>
 <body>
   <div class="page">
+__MAIN_METRICS__
 __IDENTITY_WARNING__
     <section class="hero">
       <h1>BBDevPulse HTML Report</h1>

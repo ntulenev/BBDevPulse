@@ -9,6 +9,49 @@ namespace BBDevPulse.Tests.Presentation.Html;
 
 public sealed class HtmlContentComposerTests
 {
+    [Theory]
+    [InlineData(PullRequestSizeMode.Files, "4")]
+    [InlineData(PullRequestSizeMode.Lines, "20")]
+    public void MainMetricsShowsEligibleP75ValuesAndThroughput(
+        PullRequestSizeMode sizeMode, string expectedSize)
+    {
+        var data = CreateDetailedReportData(sizeMode, showMainMetrics: true);
+        var start = data.Parameters.FilterDate;
+        data.MutableReports.Add(new PullRequestReport("Repo", "repo", "Alice", "main",
+            start, start.AddHours(8), start.AddHours(8), null, PullRequestState.Merged,
+            new PullRequestId(1), comments: 0, corrections: 0,
+            firstReactionOn: start.AddMinutes(30), filesChanged: 4, linesAdded: 20));
+        data.MutableReports.Add(new PullRequestReport("Repo", "repo", "Bob", "main",
+            start, start.AddHours(24), null, start.AddHours(24), PullRequestState.Declined,
+            new PullRequestId(2), comments: 4, hasCorrectionsData: false));
+
+        var html = new HtmlContentComposer(new DateDiffFormatter(), new StatisticsCalculator())
+            .Compose(data);
+        var startIndex = html.IndexOf("id=\"main-metrics\"", StringComparison.Ordinal);
+        var block = html[startIndex..html.IndexOf("</section>", startIndex,
+            StringComparison.Ordinal)];
+        block.Should().Contain("First Response Hours</dt><dd>0.5")
+            .And.Contain("Merge Time Hours</dt><dd>8.0")
+            .And.Contain($"PR Size ({sizeMode})</dt><dd>{expectedSize}")
+            .And.Contain("PRs Created</dt><dd>2")
+            .And.Contain("PRs Merged</dt><dd>1")
+            .And.Contain("PRs Rejected</dt><dd>1")
+            .And.Contain("Comments per PR</dt><dd>3")
+            .And.Contain("PRs per Developer</dt><dd>2.5")
+            .And.Contain("Corrections</dt><dd>0");
+        startIndex.Should().BeLessThan(html.IndexOf("<h2>Pull Requests", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void MainMetricsDistinguishesMissingSamplesFromZeroThroughput()
+    {
+        var data = new ReportData(CreateParameters(showMainMetrics: true));
+        var html = new HtmlContentComposer(new DateDiffFormatter(), new StatisticsCalculator())
+            .Compose(data);
+        html.Should().Contain("<dd>N/A</dd>", Exactly.Times(6))
+            .And.Contain("<dd>0</dd>", Exactly.Times(3));
+    }
+
     [Fact]
     public void ComposeShowsEscapedCollisionWarningBeforePullRequests()
     {
@@ -55,6 +98,7 @@ public sealed class HtmlContentComposerTests
 
         // Assert
         html.Should().Contain("BBDevPulse HTML Report");
+        html.Should().NotContain("id=\"main-metrics\"");
         html.Should().Contain("Pull Requests");
         html.Should().Contain("PR Throughput");
         html.Should().Contain("PRs per Developer");
@@ -122,7 +166,8 @@ public sealed class HtmlContentComposerTests
         authored.Should().NotContain("XS (80)");
     }
 
-    private static ReportParameters CreateParameters(PullRequestSizeMode sizeMode = PullRequestSizeMode.Lines) =>
+    private static ReportParameters CreateParameters(
+        PullRequestSizeMode sizeMode = PullRequestSizeMode.Lines, bool showMainMetrics = false) =>
         new(
             new DateTimeOffset(2026, 2, 21, 0, 0, 0, TimeSpan.Zero),
             new Workspace("workspace"),
@@ -133,11 +178,13 @@ public sealed class HtmlContentComposerTests
             branchNameList: [],
             pullRequestSizeMode: sizeMode,
             showDeveloperUuidInStats: true,
-            showAllDetailsForDevelopers: true);
+            showAllDetailsForDevelopers: true,
+            showMainMetricsOnTop: showMainMetrics);
 
-    private static ReportData CreateDetailedReportData(PullRequestSizeMode sizeMode = PullRequestSizeMode.Lines)
+    private static ReportData CreateDetailedReportData(
+        PullRequestSizeMode sizeMode = PullRequestSizeMode.Lines, bool showMainMetrics = false)
     {
-        var reportData = new ReportData(CreateParameters(sizeMode));
+        var reportData = new ReportData(CreateParameters(sizeMode, showMainMetrics));
         var filterDate = reportData.Parameters.FilterDate;
         var report = new PullRequestReport(
             repository: "Repo One",

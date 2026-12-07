@@ -26,19 +26,34 @@ public sealed class SpectreReportPresenter : IReportPresenter
     public bool ConfirmStart() => AnsiConsole.Confirm("Start loading data from Bitbucket?", defaultValue: false);
 
     /// <inheritdoc />
-    public bool SelectDeveloperDetails(bool configuredValue)
+    public bool SelectDeveloperDetails(bool configuredValue) =>
+        PromptForSetting("ShowAllDetailsForDevelopers", configuredValue,
+            "include per-developer details", "skip per-developer details");
+
+    /// <inheritdoc />
+    public bool SelectMainMetricsOnTop(bool configuredValue) =>
+        PromptForSetting("ShowMainMetricsOnTop", configuredValue,
+            "show main metrics on top", "skip the main metrics summary");
+
+    private static bool PromptForSetting(
+        string setting, bool configuredValue, string enableAction, string disableAction)
     {
         var current = configuredValue ? "true" : "false";
         var alternative = configuredValue
-            ? "false to skip per-developer details"
-            : "true to include per-developer details";
+            ? $"[bold]false[/] to {disableAction}"
+            : $"[bold]true[/] to {enableAction}";
         var prompt = new TextPrompt<bool>(
-            $"ShowAllDetailsForDevelopers is {current}. " +
-            $"Press Enter to keep it, or type {alternative} for this run.")
+            $"[bold deepskyblue1]{setting}[/] is [bold]{current}[/].\n" +
+            $"Press [bold]Enter[/] to keep it, or type {alternative}.")
             .DefaultValue(configuredValue)
             .HideDefaultValue()
             .ValidationErrorMessage("Please enter true or false.");
-        return AnsiConsole.Prompt(prompt);
+        var selected = AnsiConsole.Prompt(prompt);
+        var mode = selected ? enableAction : disableAction;
+        var value = selected ? "[bold green]true[/]" : "[bold yellow]false[/]";
+        AnsiConsole.MarkupLine($"Selected for this run: {mode} ({value}).");
+        AnsiConsole.WriteLine();
+        return selected;
     }
 
     /// <inheritdoc />
@@ -116,6 +131,11 @@ public sealed class SpectreReportPresenter : IReportPresenter
     public void RenderReport(ReportData reportData)
     {
         ArgumentNullException.ThrowIfNull(reportData);
+
+        if (reportData.Parameters.ShowMainMetricsOnTop)
+        {
+            _statisticsPresenter.RenderMainMetrics(reportData);
+        }
 
         if (reportData.HasMissingUserUuid)
         {

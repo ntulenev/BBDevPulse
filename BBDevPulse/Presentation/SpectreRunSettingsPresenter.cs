@@ -61,6 +61,7 @@ internal static class SpectreRunSettingsPresenter
             ("Developer UUIDs", parameters.ShowDeveloperUuidInStats
                 ? "Shown beside developers in statistics"
                 : "Hidden in developer statistics"),
+            ("Main metrics on top", parameters.ShowMainMetricsOnTop ? "On" : "Off"),
             ("Developer details", parameters.ShowAllDetailsForDevelopers
                 ? "On — include per-developer PR, commit, comment and approval details"
                 : "Off — summary statistics only")

@@ -107,6 +107,10 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 page.Content().PaddingTop(8).Column(column =>
                 {
                     column.Spacing(8);
+                    if (reportData.Parameters.ShowMainMetricsOnTop)
+                    {
+                        ComposeMainMetrics(column, reportData);
+                    }
                     if (reportData.HasMissingUserUuid)
                     {
                         _ = column.Item().Border(1).BorderColor(Colors.Red.Medium).Padding(6)
@@ -215,6 +219,31 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         await _pdfReportFileStore.SaveAsync(outputPath, document, cancellationToken).ConfigureAwait(false);
 
         Console.WriteLine($"PDF report saved to: {outputPath}");
+    }
+
+    private void ComposeMainMetrics(ColumnDescriptor column, ReportData reportData)
+    {
+        column.Item().ShowEntire().Border(1).BorderColor(Colors.BlueGrey.Lighten2)
+            .Padding(8).Column(panel =>
+            {
+                panel.Spacing(3);
+                _ = panel.Item().Text(MainMetrics.Title).Bold().FontSize(12);
+                _ = panel.Item().Text(MainMetrics.Caption).FontColor(Colors.Grey.Darken2);
+                foreach (var metrics in MainMetrics.GetRows(reportData, _statisticsCalculator))
+                {
+                    panel.Item().Row(row =>
+                    {
+                        foreach (var (label, value) in metrics)
+                        {
+                            row.RelativeItem().Text(text =>
+                            {
+                                _ = text.Span(label + "  ");
+                                _ = text.Span(value).Bold();
+                            });
+                        }
+                    });
+                }
+            });
     }
 
     private void ComposePullRequestSection(
