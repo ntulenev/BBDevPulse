@@ -31,7 +31,7 @@ Team selection, with the **Platform** option highlighted:
 
 ![Demo terminal team-filter selection](screenshots/demo-team-filter.png)
 
-For this Platform run, the default is `false`. Typing `true` enables **Main metrics on top** in the settings preview.
+Each prompt highlights the setting name and confirms the selected mode. This Platform run keeps per-developer details off with Enter and enables **Main metrics on top** by typing `true`.
 
 ![Demo terminal startup settings and confirmation prompt](screenshots/demo-start-settings.png)
 

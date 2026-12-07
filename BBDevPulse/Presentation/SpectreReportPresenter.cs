@@ -40,15 +40,20 @@ public sealed class SpectreReportPresenter : IReportPresenter
     {
         var current = configuredValue ? "true" : "false";
         var alternative = configuredValue
-            ? $"false to {disableAction}"
-            : $"true to {enableAction}";
+            ? $"[bold]false[/] to {disableAction}"
+            : $"[bold]true[/] to {enableAction}";
         var prompt = new TextPrompt<bool>(
-            $"{setting} is {current}. " +
-            $"Press Enter to keep it, or type {alternative} for this run.")
+            $"[bold deepskyblue1]{setting}[/] is [bold]{current}[/].\n" +
+            $"Press [bold]Enter[/] to keep it, or type {alternative}.")
             .DefaultValue(configuredValue)
             .HideDefaultValue()
             .ValidationErrorMessage("Please enter true or false.");
-        return AnsiConsole.Prompt(prompt);
+        var selected = AnsiConsole.Prompt(prompt);
+        var mode = selected ? enableAction : disableAction;
+        var value = selected ? "[bold green]true[/]" : "[bold yellow]false[/]";
+        AnsiConsole.MarkupLine($"Selected for this run: {mode} ({value}).");
+        AnsiConsole.WriteLine();
+        return selected;
     }
 
     /// <inheritdoc />
