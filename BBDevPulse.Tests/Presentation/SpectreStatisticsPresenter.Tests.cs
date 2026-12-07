@@ -1,9 +1,9 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.Models;
 using BBDevPulse.Presentation;
 using BBDevPulse.Tests.TestInfrastructure;
+
+using FluentAssertions;
 
 using Moq;
 

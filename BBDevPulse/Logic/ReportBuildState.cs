@@ -1,7 +1,7 @@
 
 using BBDevPulse.Abstractions;
-using BBDevPulse.Models;
 using BBDevPulse.Math;
+using BBDevPulse.Models;
 
 namespace BBDevPulse.Logic;
 
@@ -10,19 +10,15 @@ namespace BBDevPulse.Logic;
 /// </summary>
 internal sealed class ReportBuildState
 {
-    /// <summary>Warning displayed when distinct Bitbucket users share a display name.</summary>
-    public const string IdentityCollisionWarning = "Different Bitbucket users share the same display name.";
-
-    /// <summary>Warning shown when Bitbucket omits a user UUID.</summary>
-    public const string MissingUserUuidWarning = "Bitbucket API did not provide a UUID for some users. Those users and their activity are excluded from the report.";
 
     /// <summary>Whether a user without a UUID was observed.</summary>
     public bool HasMissingUserUuid { get; private set; }
 
-    private readonly Dictionary<string, HashSet<string>> _observedIdentities = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<(string Name, string Uuid), string> _observedNamesByIdentity = [];
-
-    /// <summary>Records a Bitbucket identity before developer statistics can merge it with another identity.</summary>
+    /// <summary>
+    /// Records a Bitbucket identity before developer statistics can merge it with another
+    /// identity.
+    /// </summary>
+    /// <param name="identity">Developer identity to match or register.</param>
     internal void ObserveDeveloperIdentity(DeveloperIdentity identity)
     {
         ArgumentNullException.ThrowIfNull(identity.DisplayName, nameof(identity));
@@ -40,7 +36,7 @@ internal sealed class ReportBuildState
                 return;
             }
 
-            var uuidKey = identity.Uuid.Value.Trim().Trim('{', '}').ToUpperInvariant();
+            var uuidKey = identity.Uuid.Value.Trim().Trim(UUID_OPEN_BRACE, UUID_CLOSE_BRACE).ToUpperInvariant();
             _ = _observedNamesByIdentity.TryAdd((identity.DisplayName.Value, uuidKey), identity.Uuid.Value);
 
             if (!_observedIdentities.TryGetValue(identity.DisplayName.Value, out var uuids))
@@ -67,7 +63,9 @@ internal sealed class ReportBuildState
     /// Initializes a new instance of the <see cref="ReportData"/> class.
     /// </summary>
     /// <param name="parameters">Report parameters.</param>
-    /// <param name="peopleByDisplayName">Optional CSV enrichment indexed by display name.</param>
+    /// <param name="peopleByDisplayName">
+    /// Optional CSV enrichment indexed by display name.
+    /// </param>
     public ReportBuildState(
         ReportParameters parameters,
         IReadOnlyDictionary<DisplayName, PersonCsvRow>? peopleByDisplayName = null)
@@ -105,8 +103,6 @@ internal sealed class ReportBuildState
     /// </summary>
     public IReadOnlyList<PullRequestReport> Reports { get; private set; } = null!;
 
-    private IList<PullRequestReport> _reports = new List<PullRequestReport>();
-
     internal IList<PullRequestReport> MutableReports {
         get
         {
@@ -121,8 +117,12 @@ internal sealed class ReportBuildState
         Reports = new System.Collections.ObjectModel.ReadOnlyCollection<PullRequestReport>(_reports);
     }
 
-    /// <summary>Calculates time-to-first-review statistics from the current reports.</summary>
-    /// <param name="calculator">Calculator used for the median and 75th percentile.</param>
+    /// <summary>
+    /// Calculates time-to-first-review statistics from the current reports.
+    /// </summary>
+    /// <param name="calculator">
+    /// Calculator used for the median and 75th percentile.
+    /// </param>
     /// <returns>Ordered observations and percentile values in days.</returns>
     public TtfrStatistics GetTtfrStatistics(IStatisticsCalculator calculator)
     {
@@ -135,7 +135,7 @@ internal sealed class ReportBuildState
             .ToArray();
         return days.Length == 0
             ? new TtfrStatistics(days, 0, 0)
-            : new TtfrStatistics(days, calculator.Percentile(days, 50), calculator.Percentile(days, 75));
+            : new TtfrStatistics(days, calculator.Percentile(days, MEDIAN_PERCENTILE), calculator.Percentile(days, UPPER_QUARTILE_PERCENTILE));
     }
 
     /// <summary>
@@ -192,7 +192,9 @@ internal sealed class ReportBuildState
 
     /// <summary>Checks whether a developer belongs to the selected team.</summary>
     /// <param name="identity">Developer identity with a display name.</param>
-    /// <returns>True when no team filter is active or the developer is in the selected team.</returns>
+    /// <returns>
+    /// True when no team filter is active or the developer is in the selected team.
+    /// </returns>
     public bool IsDeveloperIncluded(DeveloperIdentity identity)
     {
         ArgumentNullException.ThrowIfNull(identity.DisplayName, nameof(identity));
@@ -220,6 +222,8 @@ internal sealed class ReportBuildState
     }
 
     /// <summary>Resolves CSV metadata by UUID.</summary>
+    /// <param name="identity">Developer identity to match or register.</param>
+    /// <param name="person">Matching people metadata when available.</param>
     public bool TryGetPerson(DeveloperIdentity identity, out PersonCsvRow person)
     {
         ArgumentNullException.ThrowIfNull(identity.DisplayName, nameof(identity));
@@ -244,7 +248,9 @@ internal sealed class ReportBuildState
         return false;
     }
 
-    /// <summary>Returns observed Bitbucket names that differ from the CSV name for the same UUID.</summary>
+    /// <summary>
+    /// Returns observed Bitbucket names that differ from the CSV name for the same UUID.
+    /// </summary>
     /// <returns>UUIDs and their differing Bitbucket and CSV names.</returns>
     public IReadOnlyList<(string Uuid, string BitbucketName, string CsvName)> GetNameMismatches()
     {
@@ -298,14 +304,6 @@ internal sealed class ReportBuildState
         _developers.Add(key, created);
         return created;
     }
-
-    private readonly Dictionary<DeveloperKey, DeveloperStats> _developers = [];
-    private readonly Dictionary<string, PersonCsvRow> _peopleByDisplayName;
-    private readonly HashSet<(string Workspace, string Repository, int Id)> _appliedPullRequests = [];
-    private readonly HashSet<(string Workspace, string Repository, int Id)> _queuedPullRequests = [];
-    private readonly List<PullRequestAnalysisResult> _pendingResults = [];
-    private bool _deferResults;
-    private bool _analysisFailed;
 
     internal void ApplyResult(PullRequestAnalysisResult result)
     {
@@ -468,9 +466,14 @@ internal sealed class ReportBuildState
         if (result.Comments is not null)
         {
             foreach (var detail in result.Comments)
+            {
                 ArgumentNullException.ThrowIfNull(detail.User.DisplayName, nameof(result));
+            }
+
             foreach (var detail in result.Approvals!)
+            {
                 ArgumentNullException.ThrowIfNull(detail.User.DisplayName, nameof(result));
+            }
         }
         foreach (var (key, delta) in increments)
         {
@@ -486,6 +489,9 @@ internal sealed class ReportBuildState
         }
     }
 
+    /// <summary>
+    /// Review counts awaiting application to a developer observed in later contributions.
+    /// </summary>
     private sealed class PendingCounts
     {
         public int Opened { get; set; }
@@ -560,7 +566,10 @@ internal sealed class ReportBuildState
         }
     }
 
-    /// <summary>Ends accumulation after all analysis tasks finish. The report can then be read concurrently.</summary>
+    /// <summary>
+    /// Ends accumulation after all analysis tasks finish. The report can then be read
+    /// concurrently.
+    /// </summary>
     internal void Freeze()
     {
         if (_frozen)
@@ -588,7 +597,35 @@ internal sealed class ReportBuildState
             throw new InvalidOperationException("Published reports cannot be modified.");
         }
     }
+    /// <summary>
+    /// Warning displayed when distinct Bitbucket users share a display name.
+    /// </summary>
+    public const string IDENTITY_COLLISION_WARNING = "Different Bitbucket users share the same display name.";
+
+    /// <summary>Warning shown when Bitbucket omits a user UUID.</summary>
+    public const string MISSING_USER_UUID_WARNING = "Bitbucket API did not provide a UUID for some users. Those users and their activity are excluded from the report.";
+
+    private readonly Dictionary<string, HashSet<string>> _observedIdentities = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<(string Name, string Uuid), string> _observedNamesByIdentity = [];
+
+    private IList<PullRequestReport> _reports = new List<PullRequestReport>();
+
+    private readonly Dictionary<DeveloperKey, DeveloperStats> _developers = [];
+    private readonly Dictionary<string, PersonCsvRow> _peopleByDisplayName;
+    private readonly HashSet<(string Workspace, string Repository, int Id)> _appliedPullRequests = [];
+    private readonly HashSet<(string Workspace, string Repository, int Id)> _queuedPullRequests = [];
+    private readonly List<PullRequestAnalysisResult> _pendingResults = [];
+    private bool _deferResults;
+    private bool _analysisFailed;
 
     private bool _frozen;
     private readonly object _identityLock = new();
+
+    private const char UUID_OPEN_BRACE = '{';
+
+    private const char UUID_CLOSE_BRACE = '}';
+
+    private const int MEDIAN_PERCENTILE = 50;
+
+    private const int UPPER_QUARTILE_PERCENTILE = 75;
 }

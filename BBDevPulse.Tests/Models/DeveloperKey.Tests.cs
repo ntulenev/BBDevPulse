@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Models;
 

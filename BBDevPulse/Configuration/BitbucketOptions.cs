@@ -111,7 +111,8 @@ public sealed class BitbucketOptions
     public IReadOnlyList<string>? ExcludedDays { get; init; }
 
     /// <summary>
-    /// Optional dates that count as working days even when weekends or excluded days would remove them.
+    /// Optional dates that count as working days even when weekends or excluded days
+    /// would remove them.
     /// </summary>
     public IReadOnlyList<string>? ForcedIncludeDates { get; init; }
 
@@ -126,7 +127,8 @@ public sealed class BitbucketOptions
     public bool ShowDeveloperUuidInStats { get; init; }
 
     /// <summary>
-    /// Whether to append detailed per-developer activity sections after the summary reports.
+    /// Whether to append detailed per-developer activity sections after the summary
+    /// reports.
     /// </summary>
     public bool ShowAllDetailsForDevelopers { get; init; }
 

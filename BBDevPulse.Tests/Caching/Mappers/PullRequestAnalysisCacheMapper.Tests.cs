@@ -1,8 +1,8 @@
-using FluentAssertions;
-
 using BBDevPulse.Caching.Internal.Models;
 using BBDevPulse.Caching.Mappers;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Caching.Mappers;
 

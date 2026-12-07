@@ -8,14 +8,18 @@ using BBDevPulse.Models;
 namespace BBDevPulse.Caching;
 
 // The fingerprint encoding is part of the version 2 cache compatibility contract.
+/// <summary>
+/// Builds stable fingerprints compatible with version 2 analysis cache entries.
+/// </summary>
 internal sealed class PullRequestAnalysisCacheKeyFactory : IPullRequestAnalysisCacheKeyFactory
 {
+    /// <inheritdoc />
     public string BuildParametersFingerprint(ReportParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
 
         var rawFingerprint = string.Join(
-            '\n',
+            FINGERPRINT_SEPARATOR,
             parameters.FilterDate.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
             parameters.ToDateExclusive?.UtcDateTime.ToString("O", CultureInfo.InvariantCulture) ?? string.Empty,
             parameters.ShowAllDetailsForDevelopers ? "1" : "0");
@@ -23,12 +27,13 @@ internal sealed class PullRequestAnalysisCacheKeyFactory : IPullRequestAnalysisC
         return ComputeFingerprint(rawFingerprint);
     }
 
+    /// <inheritdoc />
     public string BuildPullRequestFingerprint(PullRequest pullRequest)
     {
         ArgumentNullException.ThrowIfNull(pullRequest);
 
         var rawFingerprint = string.Join(
-            '\n',
+            FINGERPRINT_SEPARATOR,
             pullRequest.Id.Value.ToString(CultureInfo.InvariantCulture),
             pullRequest.State.ToString(),
             pullRequest.CreatedOn.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
@@ -48,4 +53,6 @@ internal sealed class PullRequestAnalysisCacheKeyFactory : IPullRequestAnalysisC
         return Convert.ToHexString(fingerprintBytes);
     }
 
+
+    private const char FINGERPRINT_SEPARATOR = '\n';
 }

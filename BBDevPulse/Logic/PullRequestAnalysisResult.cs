@@ -3,6 +3,9 @@ using BBDevPulse.Models;
 namespace BBDevPulse.Logic;
 
 // A completed, per-PR contribution. Its collections are detached from the analysis process.
+/// <summary>
+/// Captures an analyzed pull request and copies its developer contributions.
+/// </summary>
 internal sealed class PullRequestAnalysisResult
 {
     private PullRequestAnalysisResult(Workspace workspace, RepoSlug repository, PullRequestId id,
@@ -18,6 +21,31 @@ internal sealed class PullRequestAnalysisResult
         ObservedIdentities = Array.AsReadOnly(observedIdentities.ToArray());
     }
 
+    /// <summary>
+    /// Captures an analyzed pull request and copies its developer contributions.
+    /// </summary>
+    /// <param name="workspace">
+    /// Bitbucket workspace containing the repositories or members.
+    /// </param>
+    /// <param name="repository">Repository containing the pull request.</param>
+    /// <param name="pr">Pull request being analyzed.</param>
+    /// <param name="observedIdentities">
+    /// Identities observed even when the pull request is excluded.
+    /// </param>
+    /// <param name="author">Optional author identity.</param>
+    /// <param name="includeAuthoredPullRequest">
+    /// Whether authored PR metrics count toward the selected team.
+    /// </param>
+    /// <param name="report">Report data to publish or accumulate.</param>
+    /// <param name="mergedOn">
+    /// Merge timestamp inside the report window, when available.
+    /// </param>
+    /// <param name="corrections">Number of measured follow-up commits.</param>
+    /// <param name="hasCommits">Whether commit data was loaded successfully.</param>
+    /// <param name="analysis">Accumulated activity statistics.</param>
+    /// <param name="commits">Detailed follow-up commit activities.</param>
+    /// <param name="comments">Optional detailed comment activities.</param>
+    /// <param name="approvals">Optional detailed approval activities.</param>
     public PullRequestAnalysisResult(
         Workspace workspace, Repository repository, PullRequest pr,
         IReadOnlyList<DeveloperIdentity> observedIdentities, DeveloperIdentity? author,
@@ -53,6 +81,17 @@ internal sealed class PullRequestAnalysisResult
         Approvals = approvals is null ? null : Array.AsReadOnly(approvals.ToArray());
     }
 
+    /// <summary>
+    /// Records observed identities for a pull request excluded from report metrics.
+    /// </summary>
+    /// <param name="workspace">
+    /// Bitbucket workspace containing the repositories or members.
+    /// </param>
+    /// <param name="repository">Repository containing the pull request.</param>
+    /// <param name="id">Pull request identifier within its repository.</param>
+    /// <param name="observedIdentities">
+    /// Identities observed even when the pull request is excluded.
+    /// </param>
     public static PullRequestAnalysisResult Skipped(Workspace workspace, RepoSlug repository,
         PullRequestId id, IReadOnlyList<DeveloperIdentity> observedIdentities) =>
         new(workspace, repository, id, observedIdentities);

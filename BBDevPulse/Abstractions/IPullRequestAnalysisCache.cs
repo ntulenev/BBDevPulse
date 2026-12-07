@@ -8,13 +8,16 @@ namespace BBDevPulse.Abstractions;
 internal interface IPullRequestAnalysisCache
 {
     /// <summary>
-    /// Attempts to read a cached snapshot for the specified pull request and parameter set.
+    /// Attempts to read a cached snapshot for the specified pull request and parameter
+    /// set.
     /// </summary>
     /// <param name="workspace">Workspace identifier.</param>
     /// <param name="repoSlug">Repository slug.</param>
     /// <param name="pullRequestId">Pull request identifier.</param>
     /// <param name="pullRequestFingerprint">Current pull request fingerprint.</param>
-    /// <param name="parametersFingerprint">Current analysis parameters fingerprint.</param>
+    /// <param name="parametersFingerprint">
+    /// Current analysis parameters fingerprint.
+    /// </param>
     /// <param name="snapshot">Cached snapshot when available.</param>
     /// <returns><see langword="true"/> when a valid snapshot exists.</returns>
     bool TryGet(
@@ -32,7 +35,9 @@ internal interface IPullRequestAnalysisCache
     /// <param name="repoSlug">Repository slug.</param>
     /// <param name="pullRequestId">Pull request identifier.</param>
     /// <param name="pullRequestFingerprint">Current pull request fingerprint.</param>
-    /// <param name="parametersFingerprint">Current analysis parameters fingerprint.</param>
+    /// <param name="parametersFingerprint">
+    /// Current analysis parameters fingerprint.
+    /// </param>
     /// <param name="snapshot">Snapshot to persist.</param>
     void Store(
         Workspace workspace,

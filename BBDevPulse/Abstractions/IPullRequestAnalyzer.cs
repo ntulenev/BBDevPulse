@@ -1,5 +1,5 @@
-using BBDevPulse.Models;
 using BBDevPulse.Logic;
+using BBDevPulse.Models;
 
 namespace BBDevPulse.Abstractions;
 

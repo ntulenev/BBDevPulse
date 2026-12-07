@@ -23,8 +23,8 @@ internal static class MainMetrics
         var options = data.Parameters;
         var reports = data.Reports.Where(r => r.IncludeInMetrics).ToList();
         var ttfr = data.GetTtfrStatistics(calculator);
-        var responseHours = ttfr.Count == 0 ? Unavailable
-            : TimeSpan.FromDays(ttfr.P75Days).TotalHours.ToString(HoursFormat, culture);
+        var responseHours = ttfr.Count == 0 ? UNAVAILABLE
+            : TimeSpan.FromDays(ttfr.P75Days).TotalHours.ToString(HOURS_FORMAT, culture);
         var mergeHours = reports.Where(r => r.MergedOn.HasValue)
             .Select(r => WorkDurationCalculator.Calculate(r.CreatedOn, r.MergedOn!.Value,
                 options.ExcludeWeekend, options.ExcludedDays,
@@ -38,15 +38,15 @@ internal static class MainMetrics
         string P75(IEnumerable<double> observations, string format = "0.##")
         {
             var ordered = observations.Order().ToArray();
-            return ordered.Length == 0 ? Unavailable
-                : calculator.Percentile(ordered, Percentile).ToString(format, culture);
+            return ordered.Length == 0 ? UNAVAILABLE
+                : calculator.Percentile(ordered, PERCENTILE).ToString(format, culture);
         }
 
         return [
             [("First Response Hours", responseHours),
              ("PRs Created", data.PullRequestsCreatedInRange.ToString(culture)),
              ("Comments per PR", P75(reports.Select(r => (double)r.Comments)))],
-            [("Merge Time Hours", P75(mergeHours, HoursFormat)),
+            [("Merge Time Hours", P75(mergeHours, HOURS_FORMAT)),
              ("PRs Merged", data.PullRequestsMergedInRange.ToString(culture)),
              ("PRs per Developer", P75(data.GetOpenedPullRequestCountsPerDeveloper()))],
             [($"PR Size ({sizeMode})", P75(sizes)),
@@ -55,10 +55,10 @@ internal static class MainMetrics
         ];
     }
 
-    internal const string Title = "Main metrics";
-    internal const string Caption =
+    internal const string TITLE = "Main metrics";
+    internal const string CAPTION =
         "75th percentile (P75) · PRs created, merged and rejected are totals";
-    private const int Percentile = 75;
-    private const string HoursFormat = "0.0";
-    private const string Unavailable = "N/A";
+    private const int PERCENTILE = 75;
+    private const string HOURS_FORMAT = "0.0";
+    private const string UNAVAILABLE = "N/A";
 }

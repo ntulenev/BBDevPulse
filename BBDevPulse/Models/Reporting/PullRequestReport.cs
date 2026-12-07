@@ -20,14 +20,20 @@ public sealed class PullRequestReport
     /// <param name="id">Pull request identifier.</param>
     /// <param name="comments">Total comment count.</param>
     /// <param name="corrections">Total corrections count.</param>
-    /// <param name="firstReactionOn">First non-author reaction timestamp, when available.</param>
+    /// <param name="firstReactionOn">
+    /// First non-author reaction timestamp, when available.
+    /// </param>
     /// <param name="filesChanged">Total files changed in pull request diffstat.</param>
     /// <param name="linesAdded">Total added lines in pull request diffstat.</param>
     /// <param name="linesRemoved">Total removed lines in pull request diffstat.</param>
-    /// <param name="isActivityOnlyMatch">Whether this pull request is shown because the selected team was active on it.</param>
+    /// <param name="isActivityOnlyMatch">
+    /// Whether this pull request is shown because the selected team was active on it.
+    /// </param>
     /// <param name="hasSizeData">Whether diffstat size data is available.</param>
     /// <param name="hasCorrectionsData">Whether correction data is available.</param>
-    /// <param name="hasLineSizeData">Whether all diffstat line counts are available.</param>
+    /// <param name="hasLineSizeData">
+    /// Whether all diffstat line counts are available.
+    /// </param>
     public PullRequestReport(
         string repository,
         string repositorySlug,
@@ -179,12 +185,14 @@ public sealed class PullRequestReport
         throw new InvalidOperationException("Line counts are unavailable or incomplete.");
 
     /// <summary>
-    /// Gets a value indicating whether the pull request is shown only because the selected team had activity on it.
+    /// Gets a value indicating whether the pull request is shown only because the
+    /// selected team had activity on it.
     /// </summary>
     public bool IsActivityOnlyMatch { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the pull request should be included in PR-based metrics.
+    /// Gets a value indicating whether the pull request should be included in PR-based
+    /// metrics.
     /// </summary>
     public bool IncludeInMetrics => !IsActivityOnlyMatch;
 
@@ -199,7 +207,9 @@ public sealed class PullRequestReport
     /// <summary>Availability of the pull request diffstat measurement.</summary>
     public DataAvailability SizeAvailability { get; }
 
-    /// <summary>Indicates whether correction data was available for this pull request.</summary>
+    /// <summary>
+    /// Indicates whether correction data was available for this pull request.
+    /// </summary>
     public bool HasCorrectionsData { get; }
 
     /// <summary>Availability of the correction commit count.</summary>

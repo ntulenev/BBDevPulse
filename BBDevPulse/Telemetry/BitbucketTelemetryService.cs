@@ -106,7 +106,7 @@ internal sealed class BitbucketTelemetryService : IBitbucketTelemetryService
         var avoidedRequests = 1;
         if (snapshot.HasEnrichment)
         {
-            avoidedRequests += 2;
+            avoidedRequests += ENRICHMENT_REQUEST_COUNT;
             avoidedRequests += snapshot.CommitActivities.Count;
         }
 
@@ -116,8 +116,8 @@ internal sealed class BitbucketTelemetryService : IBitbucketTelemetryService
     private static string NormalizeApiName(Uri requestUri)
     {
         var requestTarget = requestUri.IsAbsoluteUri ? requestUri.PathAndQuery : requestUri.OriginalString;
-        var requestTargetParts = requestTarget.Split('?', count: 2, StringSplitOptions.TrimEntries);
-        var path = requestTargetParts[0].Trim('/');
+        var requestTargetParts = requestTarget.Split(QUERY_START, count: REQUEST_TARGET_PART_COUNT, StringSplitOptions.TrimEntries);
+        var path = requestTargetParts[0].Trim(PATH_SEPARATOR);
 
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -125,7 +125,7 @@ internal sealed class BitbucketTelemetryService : IBitbucketTelemetryService
         }
 
         var segments = path
-            .Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Split(PATH_SEPARATOR, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToList();
 
         if (segments.Count > 0 && segments[0].Equals("2.0", StringComparison.OrdinalIgnoreCase))
@@ -133,58 +133,35 @@ internal sealed class BitbucketTelemetryService : IBitbucketTelemetryService
             segments.RemoveAt(0);
         }
 
-        if (segments.Count == 1 && segments[0].Equals("user", StringComparison.OrdinalIgnoreCase))
+        var normalizedSegments = segments.Select(segment => segment.ToLowerInvariant()).ToArray();
+        return normalizedSegments switch
         {
-            return "GET /user";
-        }
-
-        if (segments.Count == 2 && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase))
-        {
-            return "GET /repositories/{workspace}";
-        }
-
-        if (segments.Count == 4
-            && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase)
-            && segments[3].Equals("pullrequests", StringComparison.OrdinalIgnoreCase))
-        {
-            return "GET /repositories/{workspace}/{repository}/pullrequests";
-        }
-
-        if (segments.Count == 5
-            && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase)
-            && segments[3].Equals("pullrequests", StringComparison.OrdinalIgnoreCase)
-            && int.TryParse(segments[4], NumberStyles.None, CultureInfo.InvariantCulture, out _))
-        {
-            return "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}";
-        }
-
-        if (segments.Count == 6
-            && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase)
-            && segments[3].Equals("pullrequests", StringComparison.OrdinalIgnoreCase)
-            && int.TryParse(segments[4], NumberStyles.None, CultureInfo.InvariantCulture, out _)
-            && segments[5].Equals("activity", StringComparison.OrdinalIgnoreCase))
-        {
-            return "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}/activity";
-        }
-
-        if (segments.Count == 6
-            && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase)
-            && segments[3].Equals("pullrequests", StringComparison.OrdinalIgnoreCase)
-            && int.TryParse(segments[4], NumberStyles.None, CultureInfo.InvariantCulture, out _)
-            && segments[5].Equals("commits", StringComparison.OrdinalIgnoreCase))
-        {
-            return "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}/commits";
-        }
-
-        if (segments.Count >= 4
-            && segments[0].Equals("repositories", StringComparison.OrdinalIgnoreCase)
-            && segments[3].Equals("diffstat", StringComparison.OrdinalIgnoreCase))
-        {
-            return "GET /repositories/{workspace}/{repository}/diffstat";
-        }
-
-        return $"GET /{string.Join('/', segments)}";
+            ["user"] => "GET /user",
+            ["repositories", _] => "GET /repositories/{workspace}",
+            ["repositories", _, _, "pullrequests"] =>
+                "GET /repositories/{workspace}/{repository}/pullrequests",
+            ["repositories", _, _, "pullrequests", var id]
+                when IsPullRequestId(id) =>
+                "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}",
+            ["repositories", _, _, "pullrequests", var id, "activity"]
+                when IsPullRequestId(id) =>
+                "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}/activity",
+            ["repositories", _, _, "pullrequests", var id, "commits"]
+                when IsPullRequestId(id) =>
+                "GET /repositories/{workspace}/{repository}/pullrequests/{pullRequestId}/commits",
+            ["repositories", _, _, "diffstat", ..] =>
+                "GET /repositories/{workspace}/{repository}/diffstat",
+            _ => $"GET /{string.Join(PATH_SEPARATOR, segments)}"
+        };
     }
+
+    private static bool IsPullRequestId(string value) =>
+        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out _);
+
+    private const int ENRICHMENT_REQUEST_COUNT = 2;
+    private const int REQUEST_TARGET_PART_COUNT = 2;
+    private const char QUERY_START = '?';
+    private const char PATH_SEPARATOR = '/';
 
     private readonly ConcurrentDictionary<string, int> _requestCounts = new(StringComparer.Ordinal);
     private readonly bool _isEnabled;

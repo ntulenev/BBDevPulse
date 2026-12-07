@@ -315,3 +315,12 @@ dotnet_diagnostic.IDE0270.severity = suggestion
 # IDE0290: Use primary constructor
 dotnet_diagnostic.IDE0290.severity = suggestion
 csharp_prefer_system_threading_lock = true:suggestion
+
+# Repository contracts must fail builds regardless of the category defaults above.
+dotnet_diagnostic.BBD001.severity = error
+dotnet_diagnostic.BBD002.severity = error
+dotnet_diagnostic.BBD003.severity = error
+dotnet_diagnostic.BBD004.severity = error
+dotnet_diagnostic.BBD005.severity = error
+dotnet_diagnostic.BBD006.severity = error
+dotnet_diagnostic.BBD007.severity = error

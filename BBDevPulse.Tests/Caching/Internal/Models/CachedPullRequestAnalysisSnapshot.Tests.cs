@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Caching.Internal.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Caching.Internal.Models;
 

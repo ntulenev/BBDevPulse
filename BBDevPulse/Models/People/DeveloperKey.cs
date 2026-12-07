@@ -1,8 +1,8 @@
 namespace BBDevPulse.Models;
 
 /// <summary>
-/// Represents the preferred identity key used to aggregate developer stats.
-/// The default value is empty, compares equal to other empty keys and hashes to zero.
+/// Represents the preferred identity key used to aggregate developer stats. The default
+/// value is empty, compares equal to other empty keys and hashes to zero.
 /// </summary>
 public readonly struct DeveloperKey : IEquatable<DeveloperKey>
 {
@@ -42,11 +42,15 @@ public readonly struct DeveloperKey : IEquatable<DeveloperKey>
     /// <summary>
     /// Equality operator.
     /// </summary>
+    /// <param name="left">Left identity key.</param>
+    /// <param name="right">Right identity key.</param>
     public static bool operator ==(DeveloperKey left, DeveloperKey right) => left.Equals(right);
 
     /// <summary>
     /// Inequality operator.
     /// </summary>
+    /// <param name="left">Left identity key.</param>
+    /// <param name="right">Right identity key.</param>
     public static bool operator !=(DeveloperKey left, DeveloperKey right) => !left.Equals(right);
 
     /// <inheritdoc />

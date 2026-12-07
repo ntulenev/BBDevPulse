@@ -11,7 +11,6 @@ namespace BBDevPulse.Logic;
 /// </summary>
 internal sealed class PeopleCsvProvider : IPeopleCsvProvider
 {
-    private const string BasicHeader = "Name;Grade;Department";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PeopleCsvProvider"/> class.
@@ -63,7 +62,7 @@ internal sealed class PeopleCsvProvider : IPeopleCsvProvider
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
-            bufferSize: 4096,
+            bufferSize: CSV_BUFFER_SIZE,
             options: FileOptions.Asynchronous);
         return await ReadPeopleAsync(stream, cancellationToken).ConfigureAwait(false);
     }
@@ -91,16 +90,16 @@ internal sealed class PeopleCsvProvider : IPeopleCsvProvider
             }
 
             var trimmedLine = line.Trim();
-            if (lineNumber == 1 && trimmedLine.Equals(BasicHeader + ";UUID", StringComparison.OrdinalIgnoreCase))
+            if (lineNumber == 1 && trimmedLine.Equals(BASIC_HEADER + ";UUID", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            var parts = trimmedLine.Split(';');
-            if (parts.Length != 4)
+            var parts = trimmedLine.Split(FIELD_SEPARATOR);
+            if (parts.Length != REQUIRED_COLUMN_COUNT)
             {
                 throw new PeopleCsvFormatException(
-                    $"Invalid people CSV format at line {lineNumber}. Expected '{BasicHeader};UUID'.");
+                    $"Invalid people CSV format at line {lineNumber}. Expected '{BASIC_HEADER};UUID'.");
             }
 
             var name = parts[0].Trim();
@@ -110,9 +109,9 @@ internal sealed class PeopleCsvProvider : IPeopleCsvProvider
             }
 
             var grade = string.IsNullOrWhiteSpace(parts[1]) ? DeveloperStats.NOT_AVAILABLE : parts[1].Trim();
-            var department = string.IsNullOrWhiteSpace(parts[2]) ? DeveloperStats.NOT_AVAILABLE : parts[2].Trim();
-            var uuid = parts[3].Trim();
-            if (string.IsNullOrWhiteSpace(uuid) || string.IsNullOrWhiteSpace(uuid.Trim('{', '}')))
+            var department = string.IsNullOrWhiteSpace(parts[DEPARTMENT_COLUMN_INDEX]) ? DeveloperStats.NOT_AVAILABLE : parts[DEPARTMENT_COLUMN_INDEX].Trim();
+            var uuid = parts[UUID_COLUMN_INDEX].Trim();
+            if (string.IsNullOrWhiteSpace(uuid) || string.IsNullOrWhiteSpace(uuid.Trim(UUID_OPEN_BRACE, UUID_CLOSE_BRACE)))
             {
                 throw new PeopleCsvFormatException($"Missing UUID at line {lineNumber}.");
             }
@@ -124,7 +123,7 @@ internal sealed class PeopleCsvProvider : IPeopleCsvProvider
         foreach (var entry in entries)
         {
             // Each entry has a UUID validated while reading its line.
-            var uuidKey = entry.Row.Uuid!.Trim().Trim('{', '}');
+            var uuidKey = entry.Row.Uuid!.Trim().Trim(UUID_OPEN_BRACE, UUID_CLOSE_BRACE);
             if (uuids.TryGetValue(uuidKey, out var previousLine))
             {
                 throw new PeopleCsvFormatException(
@@ -152,19 +151,37 @@ internal sealed class PeopleCsvProvider : IPeopleCsvProvider
         return peopleByName;
     }
 
-    private readonly string? _peopleCsvPath;
-
+    /// <summary>Compares display names using the people CSV matching policy.</summary>
     private sealed class DisplayNameValueComparer : IEqualityComparer<DisplayName>
     {
         public static DisplayNameValueComparer Instance { get; } = new();
 
+        /// <inheritdoc />
         public bool Equals(DisplayName? x, DisplayName? y) =>
             string.Equals(x?.Value, y?.Value, StringComparison.Ordinal);
 
+        /// <inheritdoc />
         public int GetHashCode(DisplayName obj)
         {
             ArgumentNullException.ThrowIfNull(obj);
             return StringComparer.Ordinal.GetHashCode(obj.Value);
         }
     }
+    private const string BASIC_HEADER = "Name;Grade;Department";
+
+    private readonly string? _peopleCsvPath;
+
+    private const int CSV_BUFFER_SIZE = 4096;
+
+    private const char FIELD_SEPARATOR = ';';
+
+    private const int REQUIRED_COLUMN_COUNT = 4;
+
+    private const int DEPARTMENT_COLUMN_INDEX = 2;
+
+    private const int UUID_COLUMN_INDEX = 3;
+
+    private const char UUID_OPEN_BRACE = '{';
+
+    private const char UUID_CLOSE_BRACE = '}';
 }

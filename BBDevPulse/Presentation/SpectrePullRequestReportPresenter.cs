@@ -13,11 +13,10 @@ namespace BBDevPulse.Presentation;
 /// </summary>
 public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresenter
 {
-    private const string ActivityOnlyMarkupColor = "orange1";
-    private readonly IDateDiffFormatter _dateDiffFormatter;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="SpectrePullRequestReportPresenter"/> class.
+    /// Initializes a new instance of the <see cref="SpectrePullRequestReportPresenter"/>
+    /// class.
     /// </summary>
     /// <param name="dateDiffFormatter">Date difference formatter.</param>
     public SpectrePullRequestReportPresenter(IDateDiffFormatter dateDiffFormatter)
@@ -71,7 +70,7 @@ public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresen
             var size = FormatPullRequestSize(report, pullRequestSizeMode);
             var createdCell = report.CreatedOn < filterDate && !report.IsActivityOnlyMatch
                 ? $"[red]{report.CreatedOn:yyyy-MM-dd}[/]"
-                : FormatCell(report.CreatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), report.IsActivityOnlyMatch);
+                : FormatCell(report.CreatedOn.ToString(DATE_FORMAT, CultureInfo.InvariantCulture), report.IsActivityOnlyMatch);
             _ = table.AddRow(
                 FormatCell(index.ToString(CultureInfo.InvariantCulture), report.IsActivityOnlyMatch),
                 FormatCell(report.Repository, report.IsActivityOnlyMatch),
@@ -79,9 +78,9 @@ public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresen
                 FormatCell(report.TargetBranch, report.IsActivityOnlyMatch),
                 createdCell,
                 FormatCell(ttfr, report.IsActivityOnlyMatch),
-                FormatCell(report.LastActivity.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), report.IsActivityOnlyMatch),
-                FormatCell(report.MergedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch),
-                FormatCell(report.RejectedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch),
+                FormatCell(report.LastActivity.ToString(DATE_FORMAT, CultureInfo.InvariantCulture), report.IsActivityOnlyMatch),
+                FormatCell(report.MergedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch),
+                FormatCell(report.RejectedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch),
                 FormatCell(prAge, report.IsActivityOnlyMatch),
                 FormatCell(timeToMerge, report.IsActivityOnlyMatch),
                 FormatCell(report.Comments.ToString(CultureInfo.InvariantCulture), report.IsActivityOnlyMatch),
@@ -98,7 +97,7 @@ public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresen
         if (reportData.Reports.Any(static report => report.IsActivityOnlyMatch))
         {
             AnsiConsole.MarkupLine(
-                $"[{ActivityOnlyMarkupColor}]Orange rows indicate PRs authored outside the selected team but with team activity. They do not count in PR metrics and are used only for comment/approval counts in developer stats.[/]");
+                $"[{ACTIVITY_ONLY_MARKUP_COLOR}]Orange rows indicate PRs authored outside the selected team but with team activity. They do not count in PR metrics and are used only for comment/approval counts in developer stats.[/]");
         }
     }
 
@@ -106,7 +105,7 @@ public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresen
     {
         var escaped = Markup.Escape(value);
         return highlight
-            ? $"[{ActivityOnlyMarkupColor}]{escaped}[/]"
+            ? $"[{ACTIVITY_ONLY_MARKUP_COLOR}]{escaped}[/]"
             : escaped;
     }
 
@@ -134,4 +133,8 @@ public sealed class SpectrePullRequestReportPresenter : IPullRequestReportPresen
         var duration = WorkDurationCalculator.Calculate(start, end, excludeWeekend, excludedDays, forcedIncludeDates);
         return _dateDiffFormatter.Format(DateTimeOffset.MinValue, DateTimeOffset.MinValue.Add(duration));
     }
+    private const string ACTIVITY_ONLY_MARKUP_COLOR = "orange1";
+    private readonly IDateDiffFormatter _dateDiffFormatter;
+
+    private const string DATE_FORMAT = "yyyy-MM-dd";
 }

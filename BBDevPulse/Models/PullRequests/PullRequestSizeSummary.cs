@@ -5,7 +5,13 @@ namespace BBDevPulse.Models;
 /// </summary>
 public readonly record struct PullRequestSizeSummary
 {
-    /// <summary>Creates a size measurement whose total line count fits into an integer.</summary>
+    /// <summary>
+    /// Creates a size measurement whose total line count fits into an integer.
+    /// </summary>
+    /// <param name="FilesChanged">Number of changed files.</param>
+    /// <param name="LinesAdded">Number of added lines.</param>
+    /// <param name="LinesRemoved">Number of removed lines.</param>
+    /// <param name="hasLineData">Whether line measurements are complete.</param>
     public PullRequestSizeSummary(int FilesChanged, int LinesAdded, int LinesRemoved, bool hasLineData = true)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(FilesChanged);
@@ -21,10 +27,14 @@ public readonly record struct PullRequestSizeSummary
     /// <summary>Number of files in the diff.</summary>
     public int FilesChanged { get; }
 
-    /// <summary>Known added lines; partial when <see cref="HasLineData"/> is false.</summary>
+    /// <summary>
+    /// Known added lines; partial when <see cref="HasLineData"/> is false.
+    /// </summary>
     public int LinesAdded { get; }
 
-    /// <summary>Known removed lines; partial when <see cref="HasLineData"/> is false.</summary>
+    /// <summary>
+    /// Known removed lines; partial when <see cref="HasLineData"/> is false.
+    /// </summary>
     public int LinesRemoved { get; }
 
     /// <summary>Whether all file entries contained both line counts.</summary>

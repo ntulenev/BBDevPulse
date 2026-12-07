@@ -39,7 +39,9 @@ public sealed class BitbucketResponseReaderTests
         var items = new List<int>();
 
         await foreach (var item in reader.ReadAllAsync<int>(new Uri("https://example.test/page"), null, CancellationToken.None))
+        {
             items.Add(item);
+        }
 
         items.Should().BeEmpty();
     }

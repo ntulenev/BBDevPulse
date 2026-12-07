@@ -1,7 +1,7 @@
-using FluentAssertions;
-
 using BBDevPulse.Logic;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Logic;
 

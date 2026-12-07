@@ -12,7 +12,9 @@ internal static class WorkDurationCalculator
     /// <param name="end">End timestamp.</param>
     /// <param name="excludeWeekend">Whether to exclude Saturday and Sunday.</param>
     /// <param name="excludedDays">Optional days that should be excluded fully.</param>
-    /// <param name="forcedIncludeDates">Dates that count as working days even when otherwise excluded.</param>
+    /// <param name="forcedIncludeDates">
+    /// Dates that count as working days even when otherwise excluded.
+    /// </param>
     /// <returns>Calculated duration.</returns>
     public static TimeSpan Calculate(
         DateTimeOffset start,

@@ -1,11 +1,11 @@
 using System.Text.Json;
 
-using FluentAssertions;
-
-using BBDevPulse.API.Mappers;
 using BBDevPulse.Abstractions;
+using BBDevPulse.API.Mappers;
 using BBDevPulse.Models;
 using BBDevPulse.Transport;
+
+using FluentAssertions;
 
 using Moq;
 

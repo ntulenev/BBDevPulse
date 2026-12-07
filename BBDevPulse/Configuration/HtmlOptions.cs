@@ -5,7 +5,6 @@ namespace BBDevPulse.Configuration;
 /// </summary>
 public sealed class HtmlOptions
 {
-    private const string DEFAULT_OUTPUT_PATH = "bbdevpulse-report.html";
 
     /// <summary>
     /// Gets or sets whether HTML report generation is enabled.
@@ -18,7 +17,8 @@ public sealed class HtmlOptions
     public string OutputPath { get; init; } = DEFAULT_OUTPUT_PATH;
 
     /// <summary>
-    /// Gets or sets whether generated HTML report should be opened in the default browser.
+    /// Gets or sets whether generated HTML report should be opened in the default
+    /// browser.
     /// </summary>
     public bool OpenInBrowser { get; init; }
 
@@ -31,4 +31,5 @@ public sealed class HtmlOptions
     {
         return ReportOutputPath.Resolve(OutputPath, DEFAULT_OUTPUT_PATH, ".html", teamFilter);
     }
+    private const string DEFAULT_OUTPUT_PATH = "bbdevpulse-report.html";
 }

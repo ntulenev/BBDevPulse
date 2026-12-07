@@ -5,9 +5,9 @@ namespace BBDevPulse.Presentation.Html;
 /// </summary>
 internal static class HtmlTemplateLoader
 {
-    private static readonly Lazy<string> ReportTemplate = new(() => LoadTemplate("BBDevPulse.HtmlTemplates.ReportDocument.html"));
 
-    public static string LoadReportTemplate() => ReportTemplate.Value;
+    /// <summary>Returns the cached embedded HTML report document template.</summary>
+    public static string LoadReportTemplate() => _reportTemplate.Value;
 
     private static string LoadTemplate(string resourceName)
     {
@@ -23,4 +23,5 @@ internal static class HtmlTemplateLoader
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
+    private static readonly Lazy<string> _reportTemplate = new(() => LoadTemplate("BBDevPulse.HtmlTemplates.ReportDocument.html"));
 }

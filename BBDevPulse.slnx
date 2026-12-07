@@ -1,6 +1,13 @@
 <Solution>
+  <Folder Name="/build/">
+    <Project Path="build/BBDevPulse.Analyzers/BBDevPulse.Analyzers.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="NuGet.Config" />
   </Folder>
   <Project Path="BBDevPulse.CsvUuidLookup/BBDevPulse.CsvUuidLookup.csproj" />
   <Project Path="BBDevPulse.Tests/BBDevPulse.Tests.csproj" />

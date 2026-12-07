@@ -17,14 +17,24 @@ public sealed class ReportParameters
     /// <param name="repoSearchMode">Repository search mode.</param>
     /// <param name="prTimeFilterMode">Pull request time filter mode.</param>
     /// <param name="branchNameList">Target branch filter list.</param>
-    /// <param name="excludeWeekend">Whether to exclude weekends in duration calculations.</param>
+    /// <param name="excludeWeekend">
+    /// Whether to exclude weekends in duration calculations.
+    /// </param>
     /// <param name="excludedDays">Optional list of excluded days.</param>
     /// <param name="pullRequestSizeMode">Pull request size mode.</param>
     /// <param name="teamFilter">Optional team filter resolved from people CSV.</param>
-    /// <param name="showDeveloperUuidInStats">Whether to show Bitbucket UUIDs in developer stats.</param>
-    /// <param name="showAllDetailsForDevelopers">Whether to append detailed per-developer activity sections after summary reports.</param>
-    /// <param name="toDateExclusive">Optional exclusive upper bound for the report range.</param>
-    /// <param name="forcedIncludeDates">Dates counted as working days regardless of weekend or exclusion rules.</param>
+    /// <param name="showDeveloperUuidInStats">
+    /// Whether to show Bitbucket UUIDs in developer stats.
+    /// </param>
+    /// <param name="showAllDetailsForDevelopers">
+    /// Whether to append detailed per-developer activity sections after summary reports.
+    /// </param>
+    /// <param name="toDateExclusive">
+    /// Optional exclusive upper bound for the report range.
+    /// </param>
+    /// <param name="forcedIncludeDates">
+    /// Dates counted as working days regardless of weekend or exclusion rules.
+    /// </param>
     /// <param name="isDemo">Whether the report uses built-in synthetic data.</param>
     /// <param name="showMainMetricsOnTop">Whether to show the main metrics first.</param>
     public ReportParameters(
@@ -157,12 +167,14 @@ public sealed class ReportParameters
     public bool HasTeamFilter => !string.IsNullOrWhiteSpace(TeamFilter);
 
     /// <summary>
-    /// Gets a value indicating whether Bitbucket UUIDs should be shown in developer stats.
+    /// Gets a value indicating whether Bitbucket UUIDs should be shown in developer
+    /// stats.
     /// </summary>
     public bool ShowDeveloperUuidInStats { get; }
 
     /// <summary>
-    /// Gets a value indicating whether detailed per-developer activity sections should be rendered.
+    /// Gets a value indicating whether detailed per-developer activity sections should be
+    /// rendered.
     /// </summary>
     public bool ShowAllDetailsForDevelopers { get; }
 
@@ -218,7 +230,8 @@ public sealed class ReportParameters
     public IReadOnlySet<DateOnly> ExcludedDays { get; }
 
     /// <summary>
-    /// Gets dates that count as working days even if they are weekends or explicitly excluded.
+    /// Gets dates that count as working days even if they are weekends or explicitly
+    /// excluded.
     /// </summary>
     public IReadOnlySet<DateOnly> ForcedIncludeDates { get; }
 }

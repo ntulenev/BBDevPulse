@@ -1,7 +1,7 @@
-using FluentAssertions;
-
 using BBDevPulse.API;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.API;
 

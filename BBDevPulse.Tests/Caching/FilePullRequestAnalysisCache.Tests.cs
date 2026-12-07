@@ -1,9 +1,9 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.Caching;
 using BBDevPulse.Caching.Mappers;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 using Moq;
 
@@ -111,8 +111,6 @@ public sealed class FilePullRequestAnalysisCacheTests : IDisposable
         File.WriteAllText(path, json.Replace("\"Version\":2", "\"Version\":1", StringComparison.Ordinal));
         cache.TryGet(workspace, repo, id, "pr", "parameters", out _).Should().BeFalse();
     }
-
-    private readonly string _cacheDirectory = Path.Combine(Path.GetTempPath(), "BBDevPulse.Tests", Guid.NewGuid().ToString("N"));
 
     [Fact(DisplayName = "Constructor throws when mapper is null")]
     [Trait("Category", "Unit")]
@@ -275,4 +273,6 @@ public sealed class FilePullRequestAnalysisCacheTests : IDisposable
         telemetryService.Setup(x => x.GetSnapshot()).Returns(new BitbucketTelemetrySnapshot(false, 0, 0, 0, 0, 0, []));
         return telemetryService;
     }
+
+    private readonly string _cacheDirectory = Path.Combine(Path.GetTempPath(), "BBDevPulse.Tests", Guid.NewGuid().ToString("N"));
 }

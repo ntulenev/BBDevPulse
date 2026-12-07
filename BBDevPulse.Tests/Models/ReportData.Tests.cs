@@ -1,8 +1,8 @@
-using FluentAssertions;
-
-using BBDevPulse.Models;
-using BBDevPulse.Math;
 using BBDevPulse.Logic;
+using BBDevPulse.Math;
+using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Models;
 

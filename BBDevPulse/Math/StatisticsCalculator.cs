@@ -3,7 +3,7 @@ using BBDevPulse.Abstractions;
 namespace BBDevPulse.Math;
 
 /// <summary>
-/// Default implementation of <see cref="IStatisticsCalculator"/>.
+/// Default implementation of <see cref="IStatisticsCalculator"/> .
 /// </summary>
 public sealed class StatisticsCalculator : IStatisticsCalculator
 {
@@ -16,7 +16,7 @@ public sealed class StatisticsCalculator : IStatisticsCalculator
             return 0;
         }
 
-        var position = percentile / 100.0 * (sortedValues.Count - 1);
+        var position = percentile / PERCENTAGE_SCALE * (sortedValues.Count - 1);
         var lowerIndex = (int)System.Math.Floor(position);
         var upperIndex = (int)System.Math.Ceiling(position);
         if (lowerIndex == upperIndex)
@@ -27,4 +27,6 @@ public sealed class StatisticsCalculator : IStatisticsCalculator
         var weight = position - lowerIndex;
         return sortedValues[lowerIndex] + (weight * (sortedValues[upperIndex] - sortedValues[lowerIndex]));
     }
+
+    private const double PERCENTAGE_SCALE = 100.0;
 }

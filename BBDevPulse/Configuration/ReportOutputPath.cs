@@ -1,10 +1,22 @@
-using System.Text;
 using System.Globalization;
+using System.Text;
 
 namespace BBDevPulse.Configuration;
 
+/// <summary>
+/// Resolves report filenames with a team prefix and local generation date.
+/// </summary>
 internal static class ReportOutputPath
 {
+    /// <summary>
+    /// Resolves the report destination using a team prefix and local generation date.
+    /// </summary>
+    /// <param name="configuredPath">Optional configured report destination.</param>
+    /// <param name="defaultPath">Fallback destination when no path is configured.</param>
+    /// <param name="extension">Default extension for a destination without one.</param>
+    /// <param name="teamFilter">
+    /// Optional selected team used to prefix the report filename.
+    /// </param>
     public static string Resolve(string? configuredPath, string defaultPath, string extension, string? teamFilter)
     {
         var candidatePath = string.IsNullOrWhiteSpace(configuredPath) ? defaultPath : configuredPath.Trim();
@@ -23,7 +35,7 @@ internal static class ReportOutputPath
             fileName = teamSlug + "-" + fileName;
         }
 
-        var dateSuffix = DateTime.Now.ToString("dd_MM_yyyy", CultureInfo.InvariantCulture);
+        var dateSuffix = DateTime.Now.ToString(GENERATION_DATE_FORMAT, CultureInfo.InvariantCulture);
         return Path.Combine(directory, fileName + "_" + dateSuffix + fileExtension);
     }
 
@@ -42,7 +54,7 @@ internal static class ReportOutputPath
             {
                 if (separatorPending && builder.Length > 0)
                 {
-                    _ = builder.Append('-');
+                    _ = builder.Append(TEAM_WORD_SEPARATOR);
                 }
 
                 _ = builder.Append(char.ToLowerInvariant(character));
@@ -56,4 +68,8 @@ internal static class ReportOutputPath
 
         return builder.ToString().Normalize(NormalizationForm.FormC);
     }
+
+    private const string GENERATION_DATE_FORMAT = "dd_MM_yyyy";
+
+    private const char TEAM_WORD_SEPARATOR = '-';
 }

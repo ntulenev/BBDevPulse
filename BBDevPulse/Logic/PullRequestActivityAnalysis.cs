@@ -4,8 +4,22 @@ using BBDevPulse.Models;
 namespace BBDevPulse.Logic;
 
 // Processes an already-loaded snapshot without accessing the network or cache.
+/// <summary>
+/// Analyzes a loaded activity snapshot without network or cache access.
+/// </summary>
 internal static class PullRequestActivityAnalysis
 {
+    /// <summary>
+    /// Builds activity statistics and optional developer details for one pull request.
+    /// </summary>
+    /// <param name="pr">Pull request being analyzed.</param>
+    /// <param name="snapshot">Loaded activities, commits and size measurements.</param>
+    /// <param name="parameters">Selection rules and calendar for the report.</param>
+    /// <param name="authorIdentity">Optional pull request author identity.</param>
+    /// <param name="isDeveloperIncluded">
+    /// Predicate testing membership in the selected team.
+    /// </param>
+    /// <param name="activityAnalyzer">Policy that updates activity statistics.</param>
     public static Result Analyze(
         PullRequest pr,
         PullRequestAnalysisSnapshot snapshot,
@@ -101,6 +115,16 @@ internal static class PullRequestActivityAnalysis
         return activity.Approval is not null && isDeveloperIncluded(activity.Approval.User);
     }
 
+    /// <summary>
+    /// Activity statistics, observed identities and optional comment and approval
+    /// details.
+    /// </summary>
+    /// <param name="Analysis">Accumulated activity statistics.</param>
+    /// <param name="ObservedIdentities">
+    /// Developer identities encountered in the loaded activities.
+    /// </param>
+    /// <param name="DetailedComments">Optional developer comment details.</param>
+    /// <param name="DetailedApprovals">Optional developer approval details.</param>
     internal sealed record Result(
         ActivityAnalysisState Analysis,
         List<DeveloperIdentity> ObservedIdentities,

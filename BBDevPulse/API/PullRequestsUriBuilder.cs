@@ -50,7 +50,7 @@ internal sealed class PullRequestsUriBuilder : IPullRequestsUriBuilder
 
     private static string? BuildPullRequestQuery(ReportParameters reportParameters)
     {
-        var clauses = new List<string>(capacity: 3);
+        var clauses = new List<string>(capacity: MAX_QUERY_CLAUSES);
         var filterDate = FormatQueryDate(reportParameters.FilterDate);
 
         switch (reportParameters.PrTimeFilterMode)
@@ -108,9 +108,13 @@ internal sealed class PullRequestsUriBuilder : IPullRequestsUriBuilder
     }
 
     private static string FormatQueryDate(DateTimeOffset value) =>
-        value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture);
+        value.ToUniversalTime().ToString(QUERY_DATE_FORMAT, CultureInfo.InvariantCulture);
 
     private readonly IBitbucketUriBuilder _uriBuilder;
     private readonly int _pageLength;
     private readonly ReportParameters _reportParameters;
+
+    private const int MAX_QUERY_CLAUSES = 3;
+
+    private const string QUERY_DATE_FORMAT = "yyyy-MM-ddTHH:mm:sszzz";
 }

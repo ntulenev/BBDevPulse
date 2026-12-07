@@ -4,11 +4,16 @@ namespace BBDevPulse.Models;
 /// Pagination result with items and the next page URI.
 /// </summary>
 /// <typeparam name="T">Item type.</typeparam>
+/// <param name="Items">Items returned on this page.</param>
+/// <param name="NextPage">Optional URI of the next page.</param>
 public sealed record PaginatedResult<T>(
     IReadOnlyList<T> Items,
     Uri? NextPage)
 {
-    /// <summary>Snapshot of items in response order. A missing values array represents an empty page.</summary>
+    /// <summary>
+    /// Snapshot of items in response order. A missing values array represents an empty
+    /// page.
+    /// </summary>
     public IReadOnlyList<T> Items { get; } = Array.AsReadOnly(
         (Items ?? []).ToArray());
 

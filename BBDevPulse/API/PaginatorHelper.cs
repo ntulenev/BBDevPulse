@@ -10,9 +10,15 @@ namespace BBDevPulse.API;
 /// </summary>
 internal sealed class PaginatorHelper : IPaginatorHelper
 {
+    /// <summary>
+    /// Creates a pagination helper with an absolute Bitbucket API base address.
+    /// </summary>
+    /// <param name="baseAddress">
+    /// Optional absolute API base address for relative pagination links.
+    /// </param>
     public PaginatorHelper(Uri? baseAddress = null)
     {
-        _baseAddress = baseAddress ?? new Uri("https://api.bitbucket.org/2.0/");
+        _baseAddress = baseAddress ?? new Uri(DEFAULT_API_BASE_ADDRESS);
         if (!_baseAddress.IsAbsoluteUri)
         {
             throw new ArgumentException("Pagination base address must be absolute.", nameof(baseAddress));
@@ -69,4 +75,6 @@ internal sealed class PaginatorHelper : IPaginatorHelper
     }
 
     private readonly Uri _baseAddress;
+
+    private const string DEFAULT_API_BASE_ADDRESS = "https://api.bitbucket.org/2.0/";
 }

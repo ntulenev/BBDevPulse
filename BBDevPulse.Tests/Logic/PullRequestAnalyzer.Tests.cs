@@ -1,4 +1,5 @@
-using FluentAssertions;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 
 using BBDevPulse.Abstractions;
 using BBDevPulse.Caching;
@@ -7,12 +8,11 @@ using BBDevPulse.Configuration;
 using BBDevPulse.Logic;
 using BBDevPulse.Models;
 
+using FluentAssertions;
+
 using Microsoft.Extensions.Options;
 
 using Moq;
-
-using System.Reflection;
-using System.Runtime.CompilerServices;
 
 namespace BBDevPulse.Tests.Logic;
 
@@ -461,7 +461,9 @@ public sealed class PullRequestAnalyzerTests
         finally
         {
             if (Directory.Exists(cacheDirectory))
+            {
                 Directory.Delete(cacheDirectory, recursive: true);
+            }
         }
     }
 
@@ -584,7 +586,9 @@ public sealed class PullRequestAnalyzerTests
         finally
         {
             if (Directory.Exists(cacheDirectory))
+            {
                 Directory.Delete(cacheDirectory, recursive: true);
+            }
         }
     }
 
@@ -643,8 +647,6 @@ public sealed class PullRequestAnalyzerTests
         thrown.Which.Should().BeSameAs(sourceFailure);
         active.Should().Be(0);
     }
-
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "Constructor throws when client is null")]
     [Trait("Category", "Unit")]
@@ -1838,5 +1840,7 @@ public sealed class PullRequestAnalyzerTests
             Pdf = new PdfOptions()
         });
     }
+
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }
 
