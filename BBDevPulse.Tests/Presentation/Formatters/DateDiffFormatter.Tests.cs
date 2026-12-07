@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Presentation.Formatters;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Presentation.Formatters;
 

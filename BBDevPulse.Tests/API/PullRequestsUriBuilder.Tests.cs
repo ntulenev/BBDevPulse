@@ -1,15 +1,15 @@
-using FluentAssertions;
+using System.Globalization;
 
-using BBDevPulse.API;
 using BBDevPulse.Abstractions;
+using BBDevPulse.API;
 using BBDevPulse.Configuration;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 using Microsoft.Extensions.Options;
 
 using Moq;
-
-using System.Globalization;
 
 namespace BBDevPulse.Tests.API;
 

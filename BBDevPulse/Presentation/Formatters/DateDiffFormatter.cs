@@ -13,11 +13,13 @@ public sealed class DateDiffFormatter : IDateDiffFormatter
         var days = (endPeriod - startPeriod).TotalDays;
         if (days < 1)
         {
-            var hours = days * 24;
+            var hours = days * HOURS_PER_DAY;
             return hours < 1 ? "<1h" : $"{hours:0.0} hours";
         }
 
-        var totalHours = days * 24;
+        var totalHours = days * HOURS_PER_DAY;
         return $"{days:0.0} days ({totalHours:0.0} hours)";
     }
+
+    private const int HOURS_PER_DAY = 24;
 }

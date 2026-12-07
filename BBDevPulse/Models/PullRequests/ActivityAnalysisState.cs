@@ -5,6 +5,14 @@ namespace BBDevPulse.Models;
 /// </summary>
 internal sealed class ActivityAnalysisState
 {
+    /// <summary>
+    /// Initializes activity analysis with the pull request author and creation timestamp.
+    /// </summary>
+    /// <param name="createdOn">Pull request creation timestamp.</param>
+    /// <param name="authorIdentity">Optional pull request author identity.</param>
+    /// <param name="shouldCalculateTtfr">
+    /// Whether first-reaction time contributes to the report.
+    /// </param>
     public ActivityAnalysisState(
         DateTimeOffset createdOn,
         DeveloperIdentity? authorIdentity,
@@ -43,6 +51,8 @@ internal sealed class ActivityAnalysisState
 
     public int TotalComments { get; set; }
 
+    /// <summary>Registers the first observed identity for a participant UUID.</summary>
+    /// <param name="identity">Developer identity to match or register.</param>
     public void AddParticipant(DeveloperIdentity identity)
     {
         var key = identity.ToKey();

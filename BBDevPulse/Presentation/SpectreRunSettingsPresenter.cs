@@ -7,10 +7,20 @@ using Spectre.Console;
 namespace BBDevPulse.Presentation;
 
 /// <summary>
-/// Displays the effective settings for a report run without exposing credentials or paths.
+/// Displays the effective settings for a report run without exposing credentials or
+/// paths.
 /// </summary>
 internal static class SpectreRunSettingsPresenter
 {
+    /// <summary>
+    /// Displays the effective report window, selection rules and planned output
+    /// filenames.
+    /// </summary>
+    /// <param name="parameters">Selection rules and calendar for the report.</param>
+    /// <param name="username">Bitbucket username to display without credentials.</param>
+    /// <param name="htmlFileName">Planned HTML filename, or null when disabled.</param>
+    /// <param name="pdfFileName">Planned PDF filename, or null when disabled.</param>
+    /// <param name="demoMode">Whether to identify the run as synthetic.</param>
     public static void Render(ReportParameters parameters, string username, string? htmlFileName, string? pdfFileName,
         bool demoMode = false)
     {
@@ -109,7 +119,7 @@ internal static class SpectreRunSettingsPresenter
     {
         AnsiConsole.Write(new Rule($"[bold deepskyblue1]{title}[/]").LeftJustified().RuleStyle("grey"));
         var table = new Table().NoBorder().HideHeaders().Expand();
-        _ = table.AddColumn(new TableColumn("Setting").Width(22));
+        _ = table.AddColumn(new TableColumn("Setting").Width(LABEL_COLUMN_WIDTH));
         _ = table.AddColumn("Value");
         foreach (var (label, value) in rows)
         {
@@ -150,5 +160,9 @@ internal static class SpectreRunSettingsPresenter
     };
 
     private static string FormatDate(DateOnly date) =>
-        date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        date.ToString(DATE_FORMAT, CultureInfo.InvariantCulture);
+
+    private const int LABEL_COLUMN_WIDTH = 22;
+
+    private const string DATE_FORMAT = "yyyy-MM-dd";
 }

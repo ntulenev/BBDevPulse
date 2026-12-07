@@ -1,7 +1,7 @@
+using System.Globalization;
+
 using BBDevPulse.Abstractions;
 using BBDevPulse.Configuration;
-
-using System.Globalization;
 
 using Microsoft.Extensions.Options;
 
@@ -12,8 +12,6 @@ namespace BBDevPulse.API;
 /// </summary>
 internal sealed class RetryPolicyHelper : IRetryPolicyHelper
 {
-    private readonly BitbucketOptions _options;
-    private readonly TimeProvider _timeProvider;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RetryPolicyHelper"/> class.
@@ -123,7 +121,7 @@ internal sealed class RetryPolicyHelper : IRetryPolicyHelper
             return true;
         }
 
-        if (DateTimeOffset.TryParseExact(value, "r", CultureInfo.InvariantCulture,
+        if (DateTimeOffset.TryParseExact(value, HTTP_DATE_FORMAT, CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal, out var deadline))
         {
             delay = deadline - _timeProvider.GetUtcNow();
@@ -132,7 +130,11 @@ internal sealed class RetryPolicyHelper : IRetryPolicyHelper
 
         return false;
     }
+    private readonly BitbucketOptions _options;
+    private readonly TimeProvider _timeProvider;
 
     private readonly Lock _sync = new();
     private DateTimeOffset _retryNotBeforeUtc = DateTimeOffset.MinValue;
+
+    private const string HTTP_DATE_FORMAT = "r";
 }

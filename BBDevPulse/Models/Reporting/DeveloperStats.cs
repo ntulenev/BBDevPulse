@@ -5,11 +5,6 @@ namespace BBDevPulse.Models;
 /// </summary>
 public sealed class DeveloperStats
 {
-    /// <summary>
-    /// Default value for missing developer enrichment fields.
-    /// </summary>
-#pragma warning disable CA1707 // Identifiers should not contain underscores
-    public const string NOT_AVAILABLE = "N/A";
 #pragma warning restore CA1707 // Identifiers should not contain underscores
 
     /// <summary>
@@ -100,7 +95,8 @@ public sealed class DeveloperStats
     }
 
     /// <summary>
-    /// Comments added after the filter date on pull requests authored by other developers.
+    /// Comments added after the filter date on pull requests authored by other
+    /// developers.
     /// </summary>
     public int PeerCommentsAfter {
         get;
@@ -143,7 +139,9 @@ public sealed class DeveloperStats
     /// </summary>
     public bool HasCompleteCorrectionsData { get; internal set { EnsureMutable(); field = value; } } = true;
 
-    /// <summary>Whether all correction data used by this aggregate was available.</summary>
+    /// <summary>
+    /// Whether all correction data used by this aggregate was available.
+    /// </summary>
     public DataAvailability CorrectionsAvailability => HasCompleteCorrectionsData
         ? DataAvailability.Available : DataAvailability.Incomplete;
 
@@ -151,8 +149,6 @@ public sealed class DeveloperStats
     /// Detailed list of pull requests authored by the developer.
     /// </summary>
     public IReadOnlyList<PullRequestReport> AuthoredPullRequests { get; private set; } = null!;
-
-    private IList<PullRequestReport> _authoredPullRequests = new List<PullRequestReport>();
 
     internal IList<PullRequestReport> MutableAuthoredPullRequests {
         get
@@ -167,8 +163,6 @@ public sealed class DeveloperStats
     /// </summary>
     public IReadOnlyList<DeveloperCommentActivity> CommentActivities { get; private set; } = null!;
 
-    private IList<DeveloperCommentActivity> _commentActivities = new List<DeveloperCommentActivity>();
-
     internal IList<DeveloperCommentActivity> MutableCommentActivities {
         get
         {
@@ -182,8 +176,6 @@ public sealed class DeveloperStats
     /// </summary>
     public IReadOnlyList<DeveloperApprovalActivity> ApprovalActivities { get; private set; } = null!;
 
-    private IList<DeveloperApprovalActivity> _approvalActivities = new List<DeveloperApprovalActivity>();
-
     internal IList<DeveloperApprovalActivity> MutableApprovalActivities {
         get
         {
@@ -193,11 +185,10 @@ public sealed class DeveloperStats
     }
 
     /// <summary>
-    /// Detailed list of follow-up commits made on the developer's pull requests after creation.
+    /// Detailed list of follow-up commits made on the developer's pull requests after
+    /// creation.
     /// </summary>
     public IReadOnlyList<DeveloperCommitActivity> CommitActivities { get; private set; } = null!;
-
-    private IList<DeveloperCommitActivity> _commitActivities = new List<DeveloperCommitActivity>();
 
     internal IList<DeveloperCommitActivity> MutableCommitActivities {
         get
@@ -223,17 +214,29 @@ public sealed class DeveloperStats
         };
         foreach (var report in AuthoredPullRequests.OrderBy(static item => item.CreatedOn)
             .ThenBy(static item => item.RepositorySlug, StringComparer.OrdinalIgnoreCase).ThenBy(static item => item.Id.Value))
+        {
             copy.MutableAuthoredPullRequests.Add(report);
+        }
+
         foreach (var comment in CommentActivities.OrderBy(static item => item.Date)
             .ThenBy(static item => item.RepositorySlug, StringComparer.OrdinalIgnoreCase).ThenBy(static item => item.PullRequestId.Value))
+        {
             copy.MutableCommentActivities.Add(comment);
+        }
+
         foreach (var approval in ApprovalActivities.OrderBy(static item => item.Date)
             .ThenBy(static item => item.RepositorySlug, StringComparer.OrdinalIgnoreCase).ThenBy(static item => item.PullRequestId.Value))
+        {
             copy.MutableApprovalActivities.Add(approval);
+        }
+
         foreach (var commit in CommitActivities.OrderBy(static item => item.Date)
             .ThenBy(static item => item.RepositorySlug, StringComparer.OrdinalIgnoreCase).ThenBy(static item => item.PullRequestId.Value)
             .ThenBy(static item => item.CommitHash, StringComparer.Ordinal))
+        {
             copy.MutableCommitActivities.Add(commit);
+        }
+
         return copy;
     }
 
@@ -257,6 +260,19 @@ public sealed class DeveloperStats
             throw new InvalidOperationException("Published statistics cannot be modified.");
         }
     }
+    /// <summary>
+    /// Default value for missing developer enrichment fields.
+    /// </summary>
+#pragma warning disable CA1707 // Identifiers should not contain underscores
+    public const string NOT_AVAILABLE = "N/A";
+
+    private IList<PullRequestReport> _authoredPullRequests = new List<PullRequestReport>();
+
+    private IList<DeveloperCommentActivity> _commentActivities = new List<DeveloperCommentActivity>();
+
+    private IList<DeveloperApprovalActivity> _approvalActivities = new List<DeveloperApprovalActivity>();
+
+    private IList<DeveloperCommitActivity> _commitActivities = new List<DeveloperCommitActivity>();
 
     private bool _frozen;
 }

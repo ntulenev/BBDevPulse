@@ -5,8 +5,27 @@ using BBDevPulse.Models;
 namespace BBDevPulse.Logic;
 
 // Owns repository scheduling and drains all started work before returning.
-internal sealed class RepositoryAnalysisCoordinator(int concurrency)
+/// <summary>
+/// Schedules repository analysis and drains started work before completion.
+/// </summary>
+internal sealed class RepositoryAnalysisCoordinator
 {
+    /// <summary>
+    /// Creates a scheduler with the supplied repository concurrency limit.
+    /// </summary>
+    /// <param name="concurrency">Maximum simultaneous repository analyses.</param>
+    public RepositoryAnalysisCoordinator(int concurrency)
+    {
+        _concurrency = concurrency;
+    }
+    /// <summary>
+    /// Analyzes repositories with bounded concurrency, progress reporting and
+    /// cancellation.
+    /// </summary>
+    /// <param name="repositories">Repositories selected for analysis.</param>
+    /// <param name="analyze">Operation that analyzes a repository.</param>
+    /// <param name="progress">Callback receiving repository scheduling progress.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task RunAsync(IReadOnlyList<Repository> repositories,
         Func<Repository, CancellationToken, Task> analyze, Action<RepositoryAnalysisProgress> progress,
         CancellationToken cancellationToken)
@@ -14,8 +33,8 @@ internal sealed class RepositoryAnalysisCoordinator(int concurrency)
         ArgumentNullException.ThrowIfNull(repositories);
         ArgumentNullException.ThrowIfNull(analyze);
         ArgumentNullException.ThrowIfNull(progress);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(concurrency);
-        using var semaphore = new SemaphoreSlim(concurrency, concurrency);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(_concurrency);
+        using var semaphore = new SemaphoreSlim(_concurrency, _concurrency);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var tasks = new List<Task>(repositories.Count);
         var sync = new object();
@@ -47,7 +66,7 @@ internal sealed class RepositoryAnalysisCoordinator(int concurrency)
             }
         }
 
-        async Task Execute(Repository repository)
+        async Task ExecuteAsync(Repository repository)
         {
             try
             {
@@ -89,7 +108,7 @@ internal sealed class RepositoryAnalysisCoordinator(int concurrency)
                     semaphore.Release();
                     throw;
                 }
-                tasks.Add(Execute(repository));
+                tasks.Add(ExecuteAsync(repository));
             }
         }
         catch (Exception exception)
@@ -116,4 +135,5 @@ internal sealed class RepositoryAnalysisCoordinator(int concurrency)
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
+    private readonly int _concurrency;
 }

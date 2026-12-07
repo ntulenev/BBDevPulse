@@ -25,6 +25,7 @@ internal sealed class PullRequestCommitDto
     [JsonPropertyName("summary")]
     public CommitSummaryDto? Summary { get; init; }
 
+    /// <summary>The raw commit summary returned by the Bitbucket API.</summary>
     internal sealed class CommitSummaryDto
     {
         /// <summary>

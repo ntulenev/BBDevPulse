@@ -12,8 +12,6 @@ namespace BBDevPulse.Tests.Logic;
 
 public sealed class CsvUuidDisambiguationTests
 {
-    private static readonly DeveloperIdentity First = new(new UserUuid("{a}"), new DisplayName("Alex Kim"));
-    private static readonly DeveloperIdentity Second = new(new UserUuid("{b}"), new DisplayName("Alex Kim"));
 
     [Fact]
     public async Task DuplicateNamesWithUuidsResolveTeamAndEnrichmentIndependently()
@@ -159,4 +157,6 @@ public sealed class CsvUuidDisambiguationTests
     }
 
     private static string Render(ReportData data) => new HtmlContentComposer(new DateDiffFormatter(), new StatisticsCalculator()).Compose(data);
+    private static readonly DeveloperIdentity First = new(new UserUuid("{a}"), new DisplayName("Alex Kim"));
+    private static readonly DeveloperIdentity Second = new(new UserUuid("{b}"), new DisplayName("Alex Kim"));
 }

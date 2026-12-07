@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Bootstrap once, then compile the same sources with the resulting analyzer. -->
+  <Target Name="VerifyAnalyzerStandards" AfterTargets="CoreCompile"
+          Inputs="@(Compile);@(IntermediateAssembly);@(EditorConfigFiles)"
+          Outputs="$(IntermediateOutputPath)$(AssemblyName).Verified.dll">
+    <Csc Sources="@(Compile)"
+         References="@(ReferencePathWithRefAssemblies)"
+         Analyzers="@(IntermediateAssembly)"
+         AnalyzerConfigFiles="@(EditorConfigFiles)"
+         OutputAssembly="$(IntermediateOutputPath)$(AssemblyName).Verified.dll"
+         DocumentationFile="$(IntermediateOutputPath)$(AssemblyName).Verified.xml"
+         DefineConstants="$(DefineConstants)"
+         LangVersion="$(LangVersion)"
+         Nullable="$(Nullable)"
+         TargetType="Library"
+         NoStandardLib="true"
+         NoConfig="true"
+         WarningLevel="$(WarningLevel)"
+         WarningsAsErrors="$(WarningsAsErrors)"
+         DisabledWarnings="$(NoWarn)"
+         Deterministic="true" />
+  </Target>
+</Project>

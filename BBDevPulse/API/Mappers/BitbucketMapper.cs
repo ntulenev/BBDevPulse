@@ -1,8 +1,8 @@
+using System.Text.Json;
+
 using BBDevPulse.Abstractions;
 using BBDevPulse.Models;
 using BBDevPulse.Transport;
-
-using System.Text.Json;
 
 namespace BBDevPulse.API.Mappers;
 
@@ -11,7 +11,6 @@ namespace BBDevPulse.API.Mappers;
 /// </summary>
 internal sealed class BitbucketMapper : IBitbucketMapper
 {
-    private readonly IPullRequestActivityMapper _activityMapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BitbucketMapper"/> class.
@@ -105,4 +104,5 @@ internal sealed class BitbucketMapper : IBitbucketMapper
             _ => PullRequestState.Unknown
         };
     }
+    private readonly IPullRequestActivityMapper _activityMapper;
 }

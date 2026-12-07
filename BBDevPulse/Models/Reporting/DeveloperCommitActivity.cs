@@ -83,7 +83,9 @@ public sealed class DeveloperCommitActivity
     /// Determines whether size data is available for the configured mode.
     /// </summary>
     /// <param name="mode">Size mode.</param>
-    /// <returns><see langword="true"/> when data is available for the selected mode.</returns>
+    /// <returns>
+    /// <see langword="true"/> when data is available for the selected mode.
+    /// </returns>
     public bool HasSizeDataForMode(PullRequestSizeMode mode)
     {
         return mode switch

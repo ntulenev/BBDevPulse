@@ -1,9 +1,18 @@
 namespace BBDevPulse.Models;
 
-/// <summary>Shared time-to-first-review observations and numerical summary, in days.</summary>
+/// <summary>
+/// Shared time-to-first-review observations and numerical summary, in days.
+/// </summary>
+/// <param name="OrderedDays">
+/// Reaction times in days, ordered for percentile calculations.
+/// </param>
+/// <param name="MedianDays">Median reaction time in days, when measured.</param>
+/// <param name="P75Days">75th-percentile reaction time in days, when measured.</param>
 public sealed record TtfrStatistics(IReadOnlyList<double> OrderedDays, double MedianDays, double P75Days)
 {
-    /// <summary>Gets the ordered, nonnegative durations copied from the supplied observations.</summary>
+    /// <summary>
+    /// Gets the ordered, nonnegative durations copied from the supplied observations.
+    /// </summary>
     public IReadOnlyList<double> OrderedDays { get; } = CopyObservations(OrderedDays);
 
     /// <summary>Median duration in days, or zero for an empty sample.</summary>
@@ -38,6 +47,8 @@ public sealed record TtfrStatistics(IReadOnlyList<double> OrderedDays, double Me
         return Array.AsReadOnly(copy);
     }
 
-    /// <summary>Gets the number of observed pull requests with a first reaction.</summary>
+    /// <summary>
+    /// Gets the number of observed pull requests with a first reaction.
+    /// </summary>
     public int Count => OrderedDays.Count;
 }

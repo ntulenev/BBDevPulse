@@ -30,8 +30,15 @@ jobs:
       - name: Verify C# formatting
         run: dotnet format whitespace BBDevPulse.slnx --no-restore --verify-no-changes
 
+      - name: Verify C# names, imports, namespaces and braces
+        run: dotnet format style BBDevPulse.slnx --no-restore --verify-no-changes --severity warn --diagnostics IDE1006 IDE0161 IDE0011
+
       - name: Build
         run: dotnet build BBDevPulse.slnx --configuration Release --no-restore
 
       - name: Test
         run: dotnet test BBDevPulse.slnx --configuration Release --no-build --no-restore
+
+      - name: Verify standards enforcement and test-project exemption
+        shell: pwsh
+        run: ./build/Verify-Standards.ps1 -Configuration Release

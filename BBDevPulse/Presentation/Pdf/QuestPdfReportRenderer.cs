@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 using BBDevPulse.Abstractions;
 using BBDevPulse.Configuration;
@@ -21,7 +22,6 @@ namespace BBDevPulse.Presentation.Pdf;
 /// </summary>
 internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 {
-    private static readonly string ActivityOnlyHighlightColor = Colors.Orange.Medium;
     /// <summary>
     /// Initializes a new instance of the <see cref="QuestPdfReportRenderer"/> class.
     /// </summary>
@@ -78,13 +78,13 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
             _ = container.Page(page =>
             {
                 page.Size(PageSizes.A4.Landscape());
-                page.Margin(16);
-                page.DefaultTextStyle(static style => style.FontSize(9));
+                page.Margin(PAGE_MARGIN);
+                page.DefaultTextStyle(static style => style.FontSize(BODY_FONT_SIZE));
 
                 page.Header().Column(column =>
                 {
-                    column.Spacing(2);
-                    _ = column.Item().Text("BBDevPulse").Bold().FontSize(16);
+                    column.Spacing(TIGHT_ROW_SPACING);
+                    _ = column.Item().Text("BBDevPulse").Bold().FontSize(TITLE_FONT_SIZE);
                     if (reportData.Parameters.IsDemo)
                     {
                         _ = column.Item().Text("DEMO MODE · Synthetic sample data")
@@ -94,7 +94,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                     _ = column.Item().Text(
                         string.Format(
                             CultureInfo.InvariantCulture,
-                            "Generated: {0:yyyy-MM-dd HH:mm:ss zzz}",
+                            _generationTimeFormat,
                             DateTimeOffset.Now));
                     _ = column.Item().Text("Workspace: " + reportData.Parameters.Workspace.Value);
                     _ = column.Item().Text(
@@ -104,28 +104,28 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                         + orderedReports.Select(static report => report.Repository).Distinct(StringComparer.OrdinalIgnoreCase).Count().ToString(CultureInfo.InvariantCulture));
                 });
 
-                page.Content().PaddingTop(8).Column(column =>
+                page.Content().PaddingTop(CONTENT_TOP_PADDING).Column(column =>
                 {
-                    column.Spacing(8);
+                    column.Spacing(SECTION_SPACING);
                     if (reportData.Parameters.ShowMainMetricsOnTop)
                     {
                         ComposeMainMetrics(column, reportData);
                     }
                     if (reportData.HasMissingUserUuid)
                     {
-                        _ = column.Item().Border(1).BorderColor(Colors.Red.Medium).Padding(6)
+                        _ = column.Item().Border(1).BorderColor(Colors.Red.Medium).Padding(WARNING_PADDING)
                             .Text(ReportData.MissingUserUuidWarning).Bold().FontColor(Colors.Red.Darken3);
                     }
                     foreach (var mismatch in reportData.GetNameMismatches())
                     {
-                        _ = column.Item().Border(1).BorderColor(Colors.Orange.Darken3).Padding(6)
+                        _ = column.Item().Border(1).BorderColor(Colors.Orange.Darken3).Padding(WARNING_PADDING)
                             .Text(NameMismatchFormatter.Format(mismatch))
                             .FontColor(Colors.Orange.Darken3);
                     }
                     foreach (var collision in reportData.GetIdentityCollisionNotices())
                     {
                         var color = collision.IsError ? Colors.Red.Darken3 : Colors.Orange.Darken3;
-                        column.Item().Border(1).BorderColor(color).Padding(6).Column(warning =>
+                        column.Item().Border(1).BorderColor(color).Padding(WARNING_PADDING).Column(warning =>
                         {
                             _ = warning.Item().Text(ReportData.IdentityCollisionWarning).Bold().FontColor(color);
                             _ = warning.Item().Text(collision.Message).FontColor(color);
@@ -224,11 +224,11 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
     private void ComposeMainMetrics(ColumnDescriptor column, ReportData reportData)
     {
         column.Item().ShowEntire().Border(1).BorderColor(Colors.BlueGrey.Lighten2)
-            .Padding(8).Column(panel =>
+            .Padding(SUMMARY_PADDING).Column(panel =>
             {
-                panel.Spacing(3);
-                _ = panel.Item().Text(MainMetrics.Title).Bold().FontSize(12);
-                _ = panel.Item().Text(MainMetrics.Caption).FontColor(Colors.Grey.Darken2);
+                panel.Spacing(METRIC_ROW_SPACING);
+                _ = panel.Item().Text(MainMetrics.TITLE).Bold().FontSize(SECTION_FONT_SIZE);
+                _ = panel.Item().Text(MainMetrics.CAPTION).FontColor(Colors.Grey.Darken2);
                 foreach (var metrics in MainMetrics.GetRows(reportData, _statisticsCalculator))
                 {
                     panel.Item().Row(row =>
@@ -256,7 +256,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         IReadOnlySet<DateOnly> forcedIncludeDates,
         PullRequestSizeMode pullRequestSizeMode)
     {
-        _ = column.Item().Text("Pull Requests").Bold().FontSize(12);
+        _ = column.Item().Text("Pull Requests").Bold().FontSize(SECTION_FONT_SIZE);
         if (reports.Count == 0)
         {
             _ = column.Item().Text("No pull requests in the report.");
@@ -267,21 +267,21 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.ConstantColumn(20);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(1.2f);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(50);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(50);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(35);
+                columns.ConstantColumn(INDEX_COLUMN_WIDTH);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.RelativeColumn(SECONDARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(COUNT_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(COUNT_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(SMALL_COUNT_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -320,7 +320,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                     ? FormatDuration(report.CreatedOn, report.FirstReactionOn.Value, excludeWeekend, excludedDays, forcedIncludeDates)
                     : "-";
                 var size = FormatPullRequestSize(report, pullRequestSizeMode);
-                var created = report.CreatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                var created = report.CreatedOn.ToString(DATE_FORMAT, CultureInfo.InvariantCulture);
                 if (report.CreatedOn < filterDate)
                 {
                     created += " *";
@@ -332,9 +332,9 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 AddBodyTextCell(table, report.TargetBranch, report.IsActivityOnlyMatch);
                 AddBodyTextCell(table, created, report.IsActivityOnlyMatch);
                 AddBodyTextCell(table, ttfr, report.IsActivityOnlyMatch);
-                AddBodyTextCell(table, report.LastActivity.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), report.IsActivityOnlyMatch);
-                AddBodyTextCell(table, report.MergedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch);
-                AddBodyTextCell(table, report.RejectedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch);
+                AddBodyTextCell(table, report.LastActivity.ToString(DATE_FORMAT, CultureInfo.InvariantCulture), report.IsActivityOnlyMatch);
+                AddBodyTextCell(table, report.MergedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch);
+                AddBodyTextCell(table, report.RejectedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-", report.IsActivityOnlyMatch);
                 AddBodyTextCell(table, prAge, report.IsActivityOnlyMatch);
                 AddBodyTextCell(table, timeToMerge, report.IsActivityOnlyMatch);
                 AddBodyTextCell(table, report.Comments.ToString(CultureInfo.InvariantCulture), report.IsActivityOnlyMatch);
@@ -347,15 +347,15 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         if (reports.Any(report => report.CreatedOn < filterDate))
         {
-            _ = column.Item().PaddingTop(2).Text("* Created before filter date").Italic().FontSize(8);
+            _ = column.Item().PaddingTop(NOTE_TOP_PADDING).Text("* Created before filter date").Italic().FontSize(TABLE_FONT_SIZE);
         }
 
         if (reports.Any(static report => report.IsActivityOnlyMatch))
         {
-            _ = column.Item().PaddingTop(2).Text("Orange rows indicate PRs authored outside the selected team but with team activity. They do not count in PR metrics and are used only for comment/approval counts in developer stats.")
+            _ = column.Item().PaddingTop(NOTE_TOP_PADDING).Text("Orange rows indicate PRs authored outside the selected team but with team activity. They do not count in PR metrics and are used only for comment/approval counts in developer stats.")
                 .Italic()
-                .FontSize(8)
-                .FontColor(ActivityOnlyHighlightColor);
+                .FontSize(TABLE_FONT_SIZE)
+                .FontColor(_activityOnlyHighlightColor);
         }
     }
 
@@ -367,7 +367,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         string longestLabel,
         TtfrStatistics? statistics = null)
     {
-        _ = column.Item().Text(title).Bold().FontSize(12);
+        _ = column.Item().Text(title).Bold().FontSize(SECTION_FONT_SIZE);
         if (orderedDays.Count == 0)
         {
             _ = column.Item().Text("No data available in the report.");
@@ -376,8 +376,8 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var best = orderedDays[0];
         var longest = orderedDays[^1];
-        var median = statistics?.MedianDays ?? _statisticsCalculator.Percentile(orderedDays, 50);
-        var p75 = statistics?.P75Days ?? _statisticsCalculator.Percentile(orderedDays, 75);
+        var median = statistics?.MedianDays ?? _statisticsCalculator.Percentile(orderedDays, MEDIAN_PERCENTILE);
+        var p75 = statistics?.P75Days ?? _statisticsCalculator.Percentile(orderedDays, UPPER_QUARTILE_PERCENTILE);
 
         column.Item().Table(table =>
         {
@@ -402,7 +402,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
     private static void ComposePrThroughputSection(ColumnDescriptor column, ReportData reportData)
     {
-        _ = column.Item().Text("PR Throughput").Bold().FontSize(12);
+        _ = column.Item().Text("PR Throughput").Bold().FontSize(SECTION_FONT_SIZE);
 
         column.Item().Table(table =>
         {
@@ -426,7 +426,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
     private void ComposePrsPerDeveloperSection(ColumnDescriptor column, ReportData reportData)
     {
-        _ = column.Item().Text("PRs per Developer").Bold().FontSize(12);
+        _ = column.Item().Text("PRs per Developer").Bold().FontSize(SECTION_FONT_SIZE);
 
         var openedPullRequestCounts = reportData.GetOpenedPullRequestCountsPerDeveloper();
         if (openedPullRequestCounts.Count == 0)
@@ -437,8 +437,8 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var min = openedPullRequestCounts[0];
         var max = openedPullRequestCounts[^1];
-        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, 50);
-        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, 75);
+        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, UPPER_QUARTILE_PERCENTILE);
 
         column.Item().Table(table =>
         {
@@ -468,7 +468,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
             string.Format(
                 CultureInfo.InvariantCulture,
                 "Developer Stats ({0})",
-                reportData.Parameters.GetDateWindowLabel())).Bold().FontSize(12);
+                reportData.Parameters.GetDateWindowLabel())).Bold().FontSize(SECTION_FONT_SIZE);
 
         var orderedDeveloperStats = reportData.DeveloperStats.Values
             .OrderByDescending(static stat => stat.PrsOpenedSince)
@@ -484,21 +484,21 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.ConstantColumn(20);
-                columns.RelativeColumn(1.8f);
+                columns.ConstantColumn(INDEX_COLUMN_WIDTH);
+                columns.RelativeColumn(IDENTITY_COLUMN_WEIGHT);
                 if (showDeveloperUuidInStats)
                 {
-                    columns.RelativeColumn(1.8f);
+                    columns.RelativeColumn(IDENTITY_COLUMN_WEIGHT);
                 }
 
                 columns.RelativeColumn(1);
-                columns.RelativeColumn(1.2f);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(60);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(45);
+                columns.RelativeColumn(SECONDARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(SIZE_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -557,15 +557,15 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
             .ToList();
         if (orderedDeveloperStats.Count == 0)
         {
-            _ = column.Item().Text("Developer Details").Bold().FontSize(12);
+            _ = column.Item().Text("Developer Details").Bold().FontSize(SECTION_FONT_SIZE);
             _ = column.Item().Text("No developer activity found in the report.");
             return;
         }
 
-        _ = column.Item().Text("Developer Details").Bold().FontSize(12);
+        _ = column.Item().Text("Developer Details").Bold().FontSize(SECTION_FONT_SIZE);
         foreach (var stat in orderedDeveloperStats)
         {
-            _ = column.Item().PaddingTop(4).Text(stat.DisplayName.Value).Bold().FontSize(11);
+            _ = column.Item().PaddingTop(DEVELOPER_TOP_PADDING).Text(stat.DisplayName.Value).Bold().FontSize(SUMMARY_FONT_SIZE);
             ComposeAuthoredPullRequestDetails(column, stat, workspace, pullRequestSizeMode);
             ComposeCommentDetails(column, stat, workspace);
             ComposeApprovalDetails(column, stat, workspace);
@@ -582,7 +582,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         IReadOnlySet<DateOnly> forcedIncludeDates,
         PullRequestSizeMode pullRequestSizeMode)
     {
-        _ = column.Item().Text("Worst PRs by Metric").Bold().FontSize(12);
+        _ = column.Item().Text("Worst PRs by Metric").Bold().FontSize(SECTION_FONT_SIZE);
         if (reports.Count == 0)
         {
             _ = column.Item().Text("No pull requests available to calculate worst metrics.");
@@ -594,11 +594,11 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.ConstantColumn(130);
-                columns.RelativeColumn(2);
-                columns.ConstantColumn(45);
-                columns.RelativeColumn(1.5f);
-                columns.ConstantColumn(90);
+                columns.ConstantColumn(DEVELOPER_COLUMN_WIDTH);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.RelativeColumn(MESSAGE_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMMIT_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -653,7 +653,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         string maxLabel,
         string valueHeader = "Count")
     {
-        _ = column.Item().Text(title).Bold().FontSize(12);
+        _ = column.Item().Text(title).Bold().FontSize(SECTION_FONT_SIZE);
         if (orderedValues.Count == 0)
         {
             _ = column.Item().Text("No data available in the report.");
@@ -662,8 +662,8 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var min = orderedValues[0];
         var max = orderedValues[^1];
-        var median = _statisticsCalculator.Percentile(orderedValues, 50);
-        var p75 = _statisticsCalculator.Percentile(orderedValues, 75);
+        var median = _statisticsCalculator.Percentile(orderedValues, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(orderedValues, UPPER_QUARTILE_PERCENTILE);
 
         column.Item().Table(table =>
         {
@@ -688,7 +688,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
     private void ComposePeerCommentsSection(ColumnDescriptor column, ReportData reportData)
     {
-        _ = column.Item().Text("Peer Comments Stats").Bold().FontSize(12);
+        _ = column.Item().Text("Peer Comments Stats").Bold().FontSize(SECTION_FONT_SIZE);
 
         var peerCommentCounts = reportData.GetPeerCommentCountsPerDeveloper();
         if (peerCommentCounts.Count == 0)
@@ -699,8 +699,8 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
 
         var min = peerCommentCounts[0];
         var max = peerCommentCounts[^1];
-        var median = _statisticsCalculator.Percentile(peerCommentCounts, 50);
-        var p75 = _statisticsCalculator.Percentile(peerCommentCounts, 75);
+        var median = _statisticsCalculator.Percentile(peerCommentCounts, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(peerCommentCounts, UPPER_QUARTILE_PERCENTILE);
 
         column.Item().Table(table =>
         {
@@ -736,7 +736,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
             var span = text.Span(value);
             if (highlight)
             {
-                span.FontColor(ActivityOnlyHighlightColor);
+                span.FontColor(_activityOnlyHighlightColor);
             }
         });
     }
@@ -746,7 +746,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         table.Cell().Element(BodyCell).Hyperlink(url).Text(text =>
         {
             var span = text.Span(value);
-            span.FontColor(highlight ? ActivityOnlyHighlightColor : Colors.Blue.Medium).Underline();
+            span.FontColor(highlight ? _activityOnlyHighlightColor : Colors.Blue.Medium).Underline();
         });
     }
 
@@ -884,14 +884,14 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
     private static string BuildRepositoryUrl(string workspace, string repositorySlug) =>
         string.Format(
             CultureInfo.InvariantCulture,
-            "https://bitbucket.org/{0}/{1}/",
+            _repositoryUrlFormat,
             Uri.EscapeDataString(workspace),
             Uri.EscapeDataString(repositorySlug));
 
     private static string BuildPullRequestUrl(string workspace, string repositorySlug, int pullRequestId) =>
         string.Format(
             CultureInfo.InvariantCulture,
-            "https://bitbucket.org/{0}/{1}/pull-requests/{2}",
+            _pullRequestUrlFormat,
             Uri.EscapeDataString(workspace),
             Uri.EscapeDataString(repositorySlug),
             pullRequestId.ToString(CultureInfo.InvariantCulture));
@@ -899,15 +899,15 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
     private static string BuildCommitUrl(string workspace, string repositorySlug, string commitHash) =>
         string.Format(
             CultureInfo.InvariantCulture,
-            "https://bitbucket.org/{0}/{1}/commits/{2}",
+            _commitUrlFormat,
             Uri.EscapeDataString(workspace),
             Uri.EscapeDataString(repositorySlug),
             Uri.EscapeDataString(commitHash));
 
     private static string ShortCommitHash(string commitHash) =>
-        commitHash.Length <= 12
+        commitHash.Length <= SHORT_COMMIT_HASH_LENGTH
             ? commitHash
-            : commitHash[..12];
+            : commitHash[..SHORT_COMMIT_HASH_LENGTH];
 
     private static void ComposeAuthoredPullRequestDetails(
         ColumnDescriptor column,
@@ -926,15 +926,15 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.RelativeColumn(2);
-                columns.ConstantColumn(45);
-                columns.RelativeColumn(1.2f);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(58);
-                columns.ConstantColumn(55);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(58);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.RelativeColumn(SECONDARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
+                columns.ConstantColumn(STATE_COLUMN_WIDTH);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(TIMESTAMP_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -956,9 +956,9 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 AddHyperlinkCell(table, BuildRepositoryUrl(workspace, report.RepositorySlug), report.Repository, highlight: false);
                 AddHyperlinkCell(table, BuildPullRequestUrl(workspace, report.RepositorySlug, report.Id.Value), report.Id.Value.ToString(CultureInfo.InvariantCulture), highlight: false);
                 AddBodyTextCell(table, report.TargetBranch, highlight: false);
-                AddBodyTextCell(table, report.CreatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), highlight: false);
+                AddBodyTextCell(table, report.CreatedOn.ToString(DATE_FORMAT, CultureInfo.InvariantCulture), highlight: false);
                 AddBodyTextCell(table, report.State.ToString(), highlight: false);
-                AddBodyTextCell(table, report.MergedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-", highlight: false);
+                AddBodyTextCell(table, report.MergedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-", highlight: false);
                 AddBodyTextCell(table, report.Comments.ToString(CultureInfo.InvariantCulture), highlight: false);
                 AddBodyTextCell(table, report.HasCorrectionsData ? report.Corrections.ToString(CultureInfo.InvariantCulture) : "Unavailable", highlight: false);
                 AddBodyTextCell(table, FormatPullRequestSize(report, pullRequestSizeMode), highlight: false);
@@ -982,10 +982,10 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.RelativeColumn(2);
-                columns.ConstantColumn(45);
-                columns.RelativeColumn(1.5f);
-                columns.ConstantColumn(85);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.RelativeColumn(MESSAGE_COLUMN_WEIGHT);
+                columns.ConstantColumn(DATE_TIME_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -1002,7 +1002,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 AddHyperlinkCell(table, BuildRepositoryUrl(workspace, activity.RepositorySlug), activity.Repository, highlight: false);
                 AddHyperlinkCell(table, BuildPullRequestUrl(workspace, activity.RepositorySlug, activity.PullRequestId.Value), activity.PullRequestId.Value.ToString(CultureInfo.InvariantCulture), highlight: false);
                 AddBodyTextCell(table, activity.PullRequestAuthor, highlight: false);
-                AddBodyTextCell(table, activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), highlight: false);
+                AddBodyTextCell(table, activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture), highlight: false);
             }
         });
     }
@@ -1023,10 +1023,10 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.RelativeColumn(2);
-                columns.ConstantColumn(45);
-                columns.RelativeColumn(1.5f);
-                columns.ConstantColumn(85);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.RelativeColumn(MESSAGE_COLUMN_WEIGHT);
+                columns.ConstantColumn(DATE_TIME_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -1043,7 +1043,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 AddHyperlinkCell(table, BuildRepositoryUrl(workspace, activity.RepositorySlug), activity.Repository, highlight: false);
                 AddHyperlinkCell(table, BuildPullRequestUrl(workspace, activity.RepositorySlug, activity.PullRequestId.Value), activity.PullRequestId.Value.ToString(CultureInfo.InvariantCulture), highlight: false);
                 AddBodyTextCell(table, activity.PullRequestAuthor, highlight: false);
-                AddBodyTextCell(table, activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), highlight: false);
+                AddBodyTextCell(table, activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture), highlight: false);
             }
         });
     }
@@ -1065,12 +1065,12 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.RelativeColumn(2);
-                columns.ConstantColumn(45);
-                columns.ConstantColumn(75);
-                columns.RelativeColumn(3);
-                columns.ConstantColumn(50);
-                columns.ConstantColumn(85);
+                columns.RelativeColumn(PRIMARY_COLUMN_WEIGHT);
+                columns.ConstantColumn(COMPACT_COLUMN_WIDTH);
+                columns.ConstantColumn(ACTIVITY_COLUMN_WIDTH);
+                columns.RelativeColumn(DETAIL_COLUMN_WEIGHT);
+                columns.ConstantColumn(COUNT_COLUMN_WIDTH);
+                columns.ConstantColumn(DATE_TIME_COLUMN_WIDTH);
             });
 
             table.Header(header =>
@@ -1091,7 +1091,7 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
                 AddHyperlinkCell(table, BuildCommitUrl(workspace, activity.RepositorySlug, activity.CommitHash), ShortCommitHash(activity.CommitHash), highlight: false);
                 AddBodyTextCell(table, TrimCommitMessage(activity.Message), highlight: false);
                 AddBodyTextCell(table, FormatCommitActivitySize(activity, pullRequestSizeMode), highlight: false);
-                AddBodyTextCell(table, activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), highlight: false);
+                AddBodyTextCell(table, activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture), highlight: false);
             }
         });
     }
@@ -1114,21 +1114,26 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
             .Background(Colors.Grey.Lighten3)
             .BorderBottom(1)
             .BorderColor(Colors.Grey.Lighten1)
-            .PaddingVertical(2)
-            .PaddingHorizontal(3);
+            .PaddingVertical(CELL_VERTICAL_PADDING)
+            .PaddingHorizontal(CELL_HORIZONTAL_PADDING);
 
     private static IContainer BodyCell(IContainer container) =>
         container
             .BorderBottom(1)
             .BorderColor(Colors.Grey.Lighten2)
-            .PaddingVertical(2)
-            .PaddingHorizontal(3);
+            .PaddingVertical(CELL_VERTICAL_PADDING)
+            .PaddingHorizontal(CELL_HORIZONTAL_PADDING);
 
-    private readonly IDateDiffFormatter _dateDiffFormatter;
-    private readonly IStatisticsCalculator _statisticsCalculator;
-    private readonly IPdfReportFileStore _pdfReportFileStore;
-    private readonly PdfOptions _pdfOptions;
-
+    /// <summary>
+    /// The pull request selected for a worst-metric row and its display semantics.
+    /// </summary>
+    /// <param name="MetricName">Label displayed for the metric.</param>
+    /// <param name="Report">Pull request selected for the metric.</param>
+    /// <param name="Value">Measured metric value.</param>
+    /// <param name="IsDuration">Whether the metric is expressed as elapsed time.</param>
+    /// <param name="IsPullRequestSize">
+    /// Whether the metric uses the selected PR size mode.
+    /// </param>
     internal readonly record struct WorstMetricSelection(
         string MetricName,
         PullRequestReport? Report,
@@ -1136,5 +1141,95 @@ internal sealed class QuestPdfReportRenderer : IPdfReportRenderer
         bool IsDuration,
         bool IsPullRequestSize);
 
+    /// <summary>
+    /// A pull request and its measured value for ranking report metrics.
+    /// </summary>
+    /// <param name="Report">Pull request selected for the metric.</param>
+    /// <param name="Value">Measured metric value.</param>
     private readonly record struct MetricCandidate(PullRequestReport Report, double Value);
+    private static readonly string _activityOnlyHighlightColor = Colors.Orange.Medium;
+
+    private readonly IDateDiffFormatter _dateDiffFormatter;
+    private readonly IStatisticsCalculator _statisticsCalculator;
+    private readonly IPdfReportFileStore _pdfReportFileStore;
+    private readonly PdfOptions _pdfOptions;
+
+    private const int PAGE_MARGIN = 16;
+
+    private const int BODY_FONT_SIZE = 9;
+
+    private const int TIGHT_ROW_SPACING = 2;
+
+    private const int TITLE_FONT_SIZE = 16;
+
+    private static readonly CompositeFormat _generationTimeFormat = CompositeFormat.Parse("Generated: {0:yyyy-MM-dd HH:mm:ss zzz}");
+
+    private const int CONTENT_TOP_PADDING = 8;
+
+    private const int SECTION_SPACING = 8;
+
+    private const int WARNING_PADDING = 6;
+
+    private const int METRIC_ROW_SPACING = 3;
+
+    private const int SECTION_FONT_SIZE = 12;
+
+    private const int INDEX_COLUMN_WIDTH = 20;
+
+    private const int PRIMARY_COLUMN_WEIGHT = 2;
+
+    private const float SECONDARY_COLUMN_WEIGHT = 1.2f;
+
+    private const int TIMESTAMP_COLUMN_WIDTH = 58;
+
+    private const int COUNT_COLUMN_WIDTH = 50;
+
+    private const int COMPACT_COLUMN_WIDTH = 45;
+
+    private const int SMALL_COUNT_COLUMN_WIDTH = 35;
+
+    private const string DATE_FORMAT = "yyyy-MM-dd";
+
+    private const int TABLE_FONT_SIZE = 8;
+
+    private const int MEDIAN_PERCENTILE = 50;
+
+    private const int UPPER_QUARTILE_PERCENTILE = 75;
+
+    private const float IDENTITY_COLUMN_WEIGHT = 1.8f;
+
+    private const int SIZE_COLUMN_WIDTH = 60;
+
+    private const int SUMMARY_FONT_SIZE = 11;
+
+    private const int DEVELOPER_COLUMN_WIDTH = 130;
+
+    private const float MESSAGE_COLUMN_WEIGHT = 1.5f;
+
+    private const int COMMIT_COLUMN_WIDTH = 90;
+
+    private static readonly CompositeFormat _repositoryUrlFormat = CompositeFormat.Parse("https://bitbucket.org/{0}/{1}/");
+
+    private static readonly CompositeFormat _pullRequestUrlFormat = CompositeFormat.Parse("https://bitbucket.org/{0}/{1}/pull-requests/{2}");
+
+    private static readonly CompositeFormat _commitUrlFormat = CompositeFormat.Parse("https://bitbucket.org/{0}/{1}/commits/{2}");
+
+    private const int SHORT_COMMIT_HASH_LENGTH = 12;
+
+    private const int STATE_COLUMN_WIDTH = 55;
+
+    private const int DATE_TIME_COLUMN_WIDTH = 85;
+
+    private const string DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm";
+
+    private const int ACTIVITY_COLUMN_WIDTH = 75;
+
+    private const int DETAIL_COLUMN_WEIGHT = 3;
+
+    private const int CELL_VERTICAL_PADDING = 2;
+
+    private const int CELL_HORIZONTAL_PADDING = 3;
+    private const int SUMMARY_PADDING = 8;
+    private const int NOTE_TOP_PADDING = 2;
+    private const int DEVELOPER_TOP_PADDING = 4;
 }

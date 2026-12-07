@@ -15,7 +15,8 @@ namespace BBDevPulse.Caching;
 internal sealed class FilePullRequestAnalysisCache : IPullRequestAnalysisCache
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="FilePullRequestAnalysisCache"/> class.
+    /// Initializes a new instance of the <see cref="FilePullRequestAnalysisCache"/>
+    /// class.
     /// </summary>
     /// <param name="mapper">Cache snapshot mapper.</param>
     /// <param name="telemetryService">Telemetry service.</param>

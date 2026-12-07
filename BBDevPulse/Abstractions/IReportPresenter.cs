@@ -54,7 +54,9 @@ public interface IReportPresenter
     /// Lets the user choose one of the teams found in the people CSV, or all teams.
     /// </summary>
     /// <param name="teams">Distinct teams and their members.</param>
-    /// <param name="totalPeople">Total number of people in the CSV, including those without a team.</param>
+    /// <param name="totalPeople">
+    /// Total number of people in the CSV, including those without a team.
+    /// </param>
     /// <returns>The selected team, or null for no filter.</returns>
     string? SelectTeamFilter(IReadOnlyList<TeamFilterOption> teams, int totalPeople);
 
@@ -68,16 +70,22 @@ public interface IReportPresenter
     /// <summary>
     /// Fetches repositories while showing progress UI.
     /// </summary>
-    /// <param name="fetchRepositories">Function to retrieve repositories with a per-page callback.</param>
+    /// <param name="fetchRepositories">
+    /// Function to retrieve repositories with a per-page callback.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Repository list.</returns>
     Task<IReadOnlyList<Repository>> FetchRepositoriesAsync(
         Func<Action<int>, CancellationToken, IAsyncEnumerable<Repository>> fetchRepositories,
         CancellationToken cancellationToken);
 
-    /// <summary>Displays progress while the application runs repository analysis.</summary>
+    /// <summary>
+    /// Displays progress while the application runs repository analysis.
+    /// </summary>
     /// <param name="total">Number of repositories.</param>
-    /// <param name="run">Application operation receiving a progress callback and cancellation token.</param>
+    /// <param name="run">
+    /// Application operation receiving a progress callback and cancellation token.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     Task RunWithRepositoryProgressAsync(int total,
         Func<Action<RepositoryAnalysisProgress>, CancellationToken, Task> run,

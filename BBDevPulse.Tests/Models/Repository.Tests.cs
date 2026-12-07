@@ -1,9 +1,9 @@
-using FluentAssertions;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 
 using BBDevPulse.Models;
 
-using System.Reflection;
-using System.Runtime.CompilerServices;
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Models;
 

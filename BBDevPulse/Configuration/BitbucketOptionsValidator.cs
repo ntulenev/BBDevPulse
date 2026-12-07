@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 namespace BBDevPulse.Configuration;
 
 /// <summary>
-/// Validates <see cref="BitbucketOptions"/>.
+/// Validates <see cref="BitbucketOptions"/> .
 /// </summary>
 internal sealed class BitbucketOptionsValidator : IValidateOptions<BitbucketOptions>
 {

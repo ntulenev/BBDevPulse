@@ -83,7 +83,8 @@ public sealed class PullRequest
     public PullRequestDestination? Destination { get; }
 
     /// <summary>
-    /// Determines whether a pull request should stop processing based on time filter mode.
+    /// Determines whether a pull request should stop processing based on time filter
+    /// mode.
     /// </summary>
     /// <param name="filterDate">Filter cutoff date.</param>
     /// <param name="filterMode">Filter mode.</param>
@@ -144,7 +145,8 @@ public sealed class PullRequest
     public bool ShouldCalculateTtfr(DateTimeOffset filterDate) => CreatedOn >= filterDate;
 
     /// <summary>
-    /// Determines whether the pull request was created within the configured report range.
+    /// Determines whether the pull request was created within the configured report
+    /// range.
     /// </summary>
     /// <param name="parameters">Report parameters.</param>
     /// <returns>True when the creation date is in range.</returns>

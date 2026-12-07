@@ -1,14 +1,13 @@
-using FluentAssertions;
-
 using BBDevPulse.Models;
 using BBDevPulse.Presentation;
 using BBDevPulse.Tests.TestInfrastructure;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Presentation;
 
 public sealed class SpectreAuthPresenterTests
 {
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "AnnounceAuthAsync throws when fetch user callback is null")]
     [Trait("Category", "Unit")]
@@ -77,4 +76,5 @@ public sealed class SpectreAuthPresenterTests
         output.Should().Contain("Auth failed:");
         output.Should().Contain(errorMessage);
     }
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }

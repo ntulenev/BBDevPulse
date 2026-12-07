@@ -9,12 +9,14 @@ namespace BBDevPulse.Presentation;
 /// </summary>
 internal static class SpectreStartupPresenter
 {
-    /// <summary>Writes the startup banner and the running application's version.</summary>
+    /// <summary>
+    /// Writes the startup banner and the running application's version.
+    /// </summary>
     public static void Render()
     {
         var width = AnsiConsole.Profile.Width;
 
-        if (width >= WideLayoutWidth)
+        if (width >= WIDE_LAYOUT_WIDTH)
         {
             // Bars and a heartbeat are the two distinctive shapes in the repository logo.
             AnsiConsole.MarkupLine("[green]    ▂   ▄   ▆   █             ╱╲[/]");
@@ -35,10 +37,12 @@ internal static class SpectreStartupPresenter
 
         var assembly = typeof(SpectreStartupPresenter).Assembly;
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-            ?.InformationalVersion.Split('+')[0] ?? "unknown";
+            ?.InformationalVersion.Split(VERSION_METADATA_SEPARATOR)[0] ?? "unknown";
         AnsiConsole.WriteLine($"  Version {version}");
         AnsiConsole.WriteLine();
     }
 
-    private const int WideLayoutWidth = 80;
+    private const int WIDE_LAYOUT_WIDTH = 80;
+
+    private const char VERSION_METADATA_SEPARATOR = '+';
 }

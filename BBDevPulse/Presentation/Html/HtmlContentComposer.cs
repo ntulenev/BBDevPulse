@@ -51,7 +51,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
         var forcedIncludeDates = reportData.Parameters.ForcedIncludeDates;
         var workspace = reportData.Parameters.Workspace.Value;
 
-        var content = new StringBuilder(32 * 1024);
+        var content = new StringBuilder(INITIAL_CAPACITY_KIBIBYTES * BYTES_PER_KIBIBYTE);
         var warning = new StringBuilder();
         if (reportData.HasMissingUserUuid)
         {
@@ -150,7 +150,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             {
                 ["__WORKSPACE__"] = HtmlPresentationHelpers.Encode(workspace),
                 ["__GENERATED_AT__"] = HtmlPresentationHelpers.Encode(
-                    DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture)),
+                    DateTimeOffset.Now.ToString(GENERATION_TIME_FORMAT, CultureInfo.InvariantCulture)),
                 ["__DATE_WINDOW__"] = HtmlPresentationHelpers.Encode(reportData.Parameters.GetDateWindowLabel()),
                 ["__REPOSITORIES_ANALYZED__"] = repositoriesAnalyzed.ToString(CultureInfo.InvariantCulture),
                 ["__PULL_REQUEST_COUNT__"] = orderedReports.Count.ToString(CultureInfo.InvariantCulture),
@@ -168,8 +168,8 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
     private string BuildMainMetrics(ReportData reportData)
     {
         var html = new StringBuilder("<section class=\"main-metrics\" id=\"main-metrics\">");
-        _ = html.Append("<h2>").Append(MainMetrics.Title).Append("</h2><p>")
-            .Append(MainMetrics.Caption).Append("</p><dl>");
+        _ = html.Append("<h2>").Append(MainMetrics.TITLE).Append("</h2><p>")
+            .Append(MainMetrics.CAPTION).Append("</p><dl>");
         foreach (var row in MainMetrics.GetRows(reportData, _statisticsCalculator))
         {
             foreach (var (label, value) in row)
@@ -268,7 +268,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             reports.Count == 0 ? "No pull requests in the report." : null,
             columns,
             rows,
-            defaultSortColumn: 4,
+            defaultSortColumn: CREATED_ON_COLUMN_INDEX,
             defaultSortDirection: "asc",
             footerHtml: notes.ToString());
     }
@@ -293,9 +293,9 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 interactive: false);
         }
 
-        var median = statistics?.MedianDays ?? _statisticsCalculator.Percentile(orderedDays, 50);
-        var p75 = statistics?.P75Days ?? _statisticsCalculator.Percentile(orderedDays, 75);
-        var rows = new List<TableRow>(4)
+        var median = statistics?.MedianDays ?? _statisticsCalculator.Percentile(orderedDays, MEDIAN_PERCENTILE);
+        var p75 = statistics?.P75Days ?? _statisticsCalculator.Percentile(orderedDays, UPPER_QUARTILE_PERCENTILE);
+        var rows = new List<TableRow>(SUMMARY_STATISTIC_ROW_COUNT)
         {
             BuildMetricRow(bestLabel, FormatDuration(orderedDays[0]), orderedDays[0]),
             BuildMetricRow(longestLabel, FormatDuration(orderedDays[^1]), orderedDays[^1]),
@@ -335,9 +335,9 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 interactive: false);
         }
 
-        var median = _statisticsCalculator.Percentile(orderedValues, 50);
-        var p75 = _statisticsCalculator.Percentile(orderedValues, 75);
-        var rows = new List<TableRow>(4)
+        var median = _statisticsCalculator.Percentile(orderedValues, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(orderedValues, UPPER_QUARTILE_PERCENTILE);
+        var rows = new List<TableRow>(SUMMARY_STATISTIC_ROW_COUNT)
         {
             BuildMetricRow(minLabel, orderedValues[0].ToString("0.##", CultureInfo.InvariantCulture), orderedValues[0]),
             BuildMetricRow(maxLabel, orderedValues[^1].ToString("0.##", CultureInfo.InvariantCulture), orderedValues[^1]),
@@ -359,7 +359,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
 
     private static string BuildPrThroughputStatsTable(ReportData reportData)
     {
-        var rows = new List<TableRow>(3)
+        var rows = new List<TableRow>(THROUGHPUT_ROW_COUNT)
         {
             BuildMetricRow(
                 "PRs Created",
@@ -402,9 +402,9 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 interactive: false);
         }
 
-        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, 50);
-        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, 75);
-        var rows = new List<TableRow>(4)
+        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, UPPER_QUARTILE_PERCENTILE);
+        var rows = new List<TableRow>(SUMMARY_STATISTIC_ROW_COUNT)
         {
             BuildMetricRow("Min PRs/Developer", openedPullRequestCounts[0].ToString("0.##", CultureInfo.InvariantCulture), openedPullRequestCounts[0]),
             BuildMetricRow("Max PRs/Developer", openedPullRequestCounts[^1].ToString("0.##", CultureInfo.InvariantCulture), openedPullRequestCounts[^1]),
@@ -439,9 +439,9 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 interactive: false);
         }
 
-        var median = _statisticsCalculator.Percentile(peerCommentCounts, 50);
-        var p75 = _statisticsCalculator.Percentile(peerCommentCounts, 75);
-        var rows = new List<TableRow>(4)
+        var median = _statisticsCalculator.Percentile(peerCommentCounts, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(peerCommentCounts, UPPER_QUARTILE_PERCENTILE);
+        var rows = new List<TableRow>(SUMMARY_STATISTIC_ROW_COUNT)
         {
             BuildMetricRow("Min Peer Comments", peerCommentCounts[0].ToString("0.##", CultureInfo.InvariantCulture), peerCommentCounts[0]),
             BuildMetricRow("Max Peer Comments", peerCommentCounts[^1].ToString("0.##", CultureInfo.InvariantCulture), peerCommentCounts[^1]),
@@ -486,7 +486,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 "No pull requests available to calculate worst metrics.",
                 columns,
                 [],
-                defaultSortColumn: 4,
+                defaultSortColumn: CREATED_ON_COLUMN_INDEX,
                 defaultSortDirection: "desc");
         }
 
@@ -538,7 +538,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             emptyMessage: null,
             columns,
             rows,
-            defaultSortColumn: 4,
+            defaultSortColumn: CREATED_ON_COLUMN_INDEX,
             defaultSortDirection: "desc");
     }
 
@@ -609,7 +609,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             orderedDeveloperStats.Count == 0 ? "No developer activity found in the report." : null,
             columns,
             rows,
-            defaultSortColumn: showDeveloperUuidInStats ? 5 : 4,
+            defaultSortColumn: showDeveloperUuidInStats ? DEVELOPER_ACTIVITY_COLUMN_WITH_UUID : DEVELOPER_ACTIVITY_COLUMN,
             defaultSortDirection: "desc");
     }
 
@@ -694,7 +694,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             "No authored PRs.",
             columns,
             rows,
-            defaultSortColumn: 3,
+            defaultSortColumn: DEVELOPER_DETAIL_DATE_COLUMN,
             defaultSortDirection: "desc",
             nested: true);
     }
@@ -728,7 +728,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             "No comments.",
             columns,
             rows,
-            defaultSortColumn: 3,
+            defaultSortColumn: DEVELOPER_DETAIL_DATE_COLUMN,
             defaultSortDirection: "desc",
             nested: true);
     }
@@ -762,7 +762,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             "No approvals.",
             columns,
             rows,
-            defaultSortColumn: 3,
+            defaultSortColumn: DEVELOPER_DETAIL_DATE_COLUMN,
             defaultSortDirection: "desc",
             nested: true);
     }
@@ -808,7 +808,7 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
             "No follow-up commits.",
             columns,
             rows,
-            defaultSortColumn: 5,
+            defaultSortColumn: COMMIT_DETAIL_DATE_COLUMN,
             defaultSortDirection: "desc",
             nested: true);
     }
@@ -1044,12 +1044,46 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
         new TableColumn(valueHeader, "number", valueHeader)
     ];
 
+    /// <summary>
+    /// An HTML table column with sorting, filtering and optional styling.
+    /// </summary>
+    /// <param name="Header">Displayed column heading.</param>
+    /// <param name="SortType">Client-side sort strategy for the column.</param>
+    /// <param name="FilterPlaceholder">Hint displayed in the column filter.</param>
+    /// <param name="CssClass">Optional CSS class for the rendered element.</param>
     private sealed record TableColumn(string Header, string SortType, string FilterPlaceholder, string? CssClass = null);
 
+    /// <summary>
+    /// Rendered HTML and the corresponding sorting and filtering values for a cell.
+    /// </summary>
+    /// <param name="Html">Escaped or composed HTML content.</param>
+    /// <param name="SortValue">Value used for client-side sorting.</param>
+    /// <param name="FilterValue">Value used for client-side filtering.</param>
+    /// <param name="CssClass">Optional CSS class for the rendered element.</param>
     private sealed record TableCell(string Html, string SortValue, string FilterValue, string? CssClass = null);
 
+    /// <summary>An HTML table row with optional styling.</summary>
+    /// <param name="Cells">Cells displayed in column order.</param>
+    /// <param name="CssClass">Optional CSS class for the rendered element.</param>
     private sealed record TableRow(IReadOnlyList<TableCell> Cells, string? CssClass = null);
 
     private readonly IDateDiffFormatter _dateDiffFormatter;
     private readonly IStatisticsCalculator _statisticsCalculator;
+
+    private const int INITIAL_CAPACITY_KIBIBYTES = 32;
+
+    private const int BYTES_PER_KIBIBYTE = 1024;
+
+    private const int MEDIAN_PERCENTILE = 50;
+
+    private const int UPPER_QUARTILE_PERCENTILE = 75;
+
+    private const string GENERATION_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss zzz";
+    private const int SUMMARY_STATISTIC_ROW_COUNT = 4;
+    private const int THROUGHPUT_ROW_COUNT = 3;
+    private const int CREATED_ON_COLUMN_INDEX = 4;
+    private const int DEVELOPER_ACTIVITY_COLUMN = 4;
+    private const int DEVELOPER_ACTIVITY_COLUMN_WITH_UUID = DEVELOPER_ACTIVITY_COLUMN + 1;
+    private const int DEVELOPER_DETAIL_DATE_COLUMN = 3;
+    private const int COMMIT_DETAIL_DATE_COLUMN = 5;
 }

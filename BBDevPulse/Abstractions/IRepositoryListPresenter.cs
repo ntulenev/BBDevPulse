@@ -10,7 +10,9 @@ public interface IRepositoryListPresenter
     /// <summary>
     /// Fetches repositories while showing progress UI.
     /// </summary>
-    /// <param name="fetchRepositories">Function to retrieve repositories with a per-page callback.</param>
+    /// <param name="fetchRepositories">
+    /// Function to retrieve repositories with a per-page callback.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Repository list.</returns>
     Task<IReadOnlyList<Repository>> FetchRepositoriesAsync(

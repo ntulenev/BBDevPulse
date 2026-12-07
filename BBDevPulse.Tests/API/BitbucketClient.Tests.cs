@@ -1,13 +1,13 @@
-using System.Text.Json;
 using System.Globalization;
+using System.Text.Json;
 
-using FluentAssertions;
-
-using BBDevPulse.API;
 using BBDevPulse.Abstractions;
+using BBDevPulse.API;
 using BBDevPulse.Configuration;
 using BBDevPulse.Models;
 using BBDevPulse.Transport;
+
+using FluentAssertions;
 
 using Microsoft.Extensions.Options;
 
@@ -54,8 +54,6 @@ public sealed class BitbucketClientTests
             "commit", CancellationToken.None);
         await read.Should().ThrowAsync<InvalidDataException>();
     }
-
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "Constructor throws when options are null")]
     [Trait("Category", "Unit")]
@@ -1481,5 +1479,7 @@ public sealed class BitbucketClientTests
 
         return result;
     }
+
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }
 

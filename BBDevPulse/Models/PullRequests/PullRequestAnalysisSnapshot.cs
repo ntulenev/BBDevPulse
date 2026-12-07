@@ -1,22 +1,33 @@
 namespace BBDevPulse.Models;
 
 /// <summary>
-/// Cached pull request data sufficient to repeat report analysis without Bitbucket requests.
+/// Cached pull request data sufficient to repeat report analysis without Bitbucket
+/// requests.
 /// </summary>
 public sealed class PullRequestAnalysisSnapshot
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="PullRequestAnalysisSnapshot"/> class.
     /// </summary>
-    /// <param name="activities">Pull request activities already read from Bitbucket.</param>
-    /// <param name="correctionCommits">Correction commits already read from Bitbucket.</param>
+    /// <param name="activities">
+    /// Pull request activities already read from Bitbucket.
+    /// </param>
+    /// <param name="correctionCommits">
+    /// Correction commits already read from Bitbucket.
+    /// </param>
     /// <param name="sizeSummary">Pull request size summary.</param>
     /// <param name="commitActivities">Detailed correction commit activities.</param>
-    /// <param name="hasEnrichment">Whether correction commits and size data were loaded for this snapshot.</param>
+    /// <param name="hasEnrichment">
+    /// Whether correction commits and size data were loaded for this snapshot.
+    /// </param>
     /// <param name="hasCommits">Commit availability, defaulting to hasEnrichment.</param>
     /// <param name="hasSize">Size availability, defaulting to hasEnrichment.</param>
-    /// <param name="commitsAvailability">Explicit state of the commit request, if known.</param>
-    /// <param name="sizeAvailability">Explicit state of the diffstat request, if known.</param>
+    /// <param name="commitsAvailability">
+    /// Explicit state of the commit request, if known.
+    /// </param>
+    /// <param name="sizeAvailability">
+    /// Explicit state of the diffstat request, if known.
+    /// </param>
     public PullRequestAnalysisSnapshot(
         IReadOnlyList<PullRequestActivity> activities,
         IReadOnlyList<PullRequestCommitInfo> correctionCommits,

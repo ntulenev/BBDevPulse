@@ -1,16 +1,15 @@
 using System.Runtime.CompilerServices;
 
-using FluentAssertions;
-
 using BBDevPulse.Models;
 using BBDevPulse.Presentation;
 using BBDevPulse.Tests.TestInfrastructure;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Presentation;
 
 public sealed class SpectreRepositoryListPresenterTests
 {
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "FetchRepositoriesAsync throws when fetch callback is null")]
     [Trait("Category", "Unit")]
@@ -205,4 +204,5 @@ public sealed class SpectreRepositoryListPresenterTests
         yield return CreateRepository("Repo", "repo");
         await Task.Yield();
     }
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }

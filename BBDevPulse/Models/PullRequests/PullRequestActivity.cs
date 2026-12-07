@@ -9,7 +9,9 @@ public sealed class PullRequestActivity
     /// Initializes a new instance of the <see cref="PullRequestActivity"/> class.
     /// </summary>
     /// <param name="activityDate">Activity timestamp.</param>
-    /// <param name="mergeDate">Merge timestamp, if the activity represents a merge.</param>
+    /// <param name="mergeDate">
+    /// Merge timestamp, if the activity represents a merge.
+    /// </param>
     /// <param name="actor">Activity user, if available.</param>
     /// <param name="comment">Comment details, if the activity is a comment.</param>
     /// <param name="approval">Approval details, if the activity is an approval.</param>

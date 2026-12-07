@@ -1,8 +1,8 @@
-using FluentAssertions;
-
 using System.Text.Json;
 
 using BBDevPulse.API.Mappers;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.API;
 

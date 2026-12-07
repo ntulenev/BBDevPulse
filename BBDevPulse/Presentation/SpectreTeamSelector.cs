@@ -4,6 +4,7 @@ using Spectre.Console;
 
 namespace BBDevPulse.Presentation;
 
+/// <summary>Prompts for a team filter and displays paginated team members.</summary>
 internal static class SpectreTeamSelector
 {
     internal static string? SelectTeamFilter(IReadOnlyList<TeamFilterOption> teams, int totalPeople)
@@ -20,7 +21,7 @@ internal static class SpectreTeamSelector
             $"{team.Name} ({CountLabel(team.Members.Count)})", team)));
         var prompt = new SelectionPrompt<TeamChoice>()
             .Title("Filter report by team?")
-            .PageSize(10)
+            .PageSize(TEAM_PROMPT_PAGE_SIZE)
             .UseConverter(choice => Markup.Escape(choice.Label))
             .AddChoices(choices);
         var selected = AnsiConsole.Prompt(prompt).Team;
@@ -32,8 +33,14 @@ internal static class SpectreTeamSelector
         return selected?.Name;
     }
 
+    /// <summary>A displayed team choice with an optional filter.</summary>
+    /// <param name="Label">Text displayed for the choice.</param>
+    /// <param name="Team">Team filter, or null to include all teams.</param>
     private sealed record TeamChoice(string Label, TeamFilterOption? Team);
 
+    /// <summary>A displayed navigation choice with an optional target page.</summary>
+    /// <param name="Label">Text displayed for the choice.</param>
+    /// <param name="Page">Target page index, or null to finish reviewing.</param>
     private sealed record PageChoice(string Label, int? Page);
 
     private static string CountLabel(int count) => count == 1 ? "1 person" : $"{count} people";
@@ -87,4 +94,6 @@ internal static class SpectreTeamSelector
             page = nextPage.Value;
         }
     }
+
+    private const int TEAM_PROMPT_PAGE_SIZE = 10;
 }

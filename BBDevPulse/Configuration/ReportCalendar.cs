@@ -82,12 +82,12 @@ internal sealed record ReportCalendar(
     private static DateOnly ParseDate(string value, string label)
     {
         var trimmed = value.Trim();
-        return DateOnly.TryParseExact(trimmed, DateFormats, CultureInfo.InvariantCulture,
+        return DateOnly.TryParseExact(trimmed, _dateFormats, CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var date)
             ? date
             : throw new FormatException(
                 $"Invalid {label} '{trimmed}'. Expected dd.MM.yyyy or yyyy-MM-dd.");
     }
 
-    private static readonly string[] DateFormats = ["dd.MM.yyyy", "yyyy-MM-dd"];
+    private static readonly string[] _dateFormats = ["dd.MM.yyyy", "yyyy-MM-dd"];
 }

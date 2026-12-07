@@ -13,8 +13,6 @@ namespace BBDevPulse.Presentation;
 /// </summary>
 public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 {
-    private readonly IStatisticsCalculator _statisticsCalculator;
-    private readonly IDateDiffFormatter _dateDiffFormatter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpectreStatisticsPresenter"/> class.
@@ -35,15 +33,15 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
     public void RenderMainMetrics(ReportData reportData)
     {
         ArgumentNullException.ThrowIfNull(reportData);
-        var grid = new Grid().AddColumns(3);
+        var grid = new Grid().AddColumns(WORST_PULL_REQUEST_LIMIT);
         foreach (var row in MainMetrics.GetRows(reportData, _statisticsCalculator))
         {
             _ = grid.AddRow(row.Select(metric =>
                 $"[grey]{metric.Label}[/]\n[bold]{metric.Value}[/]").ToArray());
         }
 
-        AnsiConsole.Write(new Panel(new Rows(new Markup(MainMetrics.Caption), grid))
-            .Header(MainMetrics.Title).RoundedBorder());
+        AnsiConsole.Write(new Panel(new Rows(new Markup(MainMetrics.CAPTION), grid))
+            .Header(MainMetrics.TITLE).RoundedBorder());
     }
 
     /// <inheritdoc />
@@ -79,8 +77,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var min = openedPullRequestCounts.First();
         var max = openedPullRequestCounts.Last();
-        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, 50);
-        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, 75);
+        var median = _statisticsCalculator.Percentile(openedPullRequestCounts, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(openedPullRequestCounts, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -115,8 +113,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var min = comments.First();
         var max = comments.Last();
-        var median = _statisticsCalculator.Percentile(comments, 50);
-        var p75 = _statisticsCalculator.Percentile(comments, 75);
+        var median = _statisticsCalculator.Percentile(comments, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(comments, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -147,8 +145,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var min = peerComments.First();
         var max = peerComments.Last();
-        var median = _statisticsCalculator.Percentile(peerComments, 50);
-        var p75 = _statisticsCalculator.Percentile(peerComments, 75);
+        var median = _statisticsCalculator.Percentile(peerComments, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(peerComments, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -187,8 +185,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var best = mergeDays.First();
         var longest = mergeDays.Last();
-        var median = _statisticsCalculator.Percentile(mergeDays, 50);
-        var p75 = _statisticsCalculator.Percentile(mergeDays, 75);
+        var median = _statisticsCalculator.Percentile(mergeDays, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(mergeDays, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -257,8 +255,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var min = corrections.First();
         var max = corrections.Last();
-        var median = _statisticsCalculator.Percentile(corrections, 50);
-        var p75 = _statisticsCalculator.Percentile(corrections, 75);
+        var median = _statisticsCalculator.Percentile(corrections, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(corrections, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -295,8 +293,8 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
         var smallest = pullRequestSizes.First();
         var biggest = pullRequestSizes.Last();
-        var median = _statisticsCalculator.Percentile(pullRequestSizes, 50);
-        var p75 = _statisticsCalculator.Percentile(pullRequestSizes, 75);
+        var median = _statisticsCalculator.Percentile(pullRequestSizes, MEDIAN_PERCENTILE);
+        var p75 = _statisticsCalculator.Percentile(pullRequestSizes, UPPER_QUARTILE_PERCENTILE);
 
         var table = new Table()
             .Border(TableBorder.Rounded)
@@ -640,9 +638,9 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
                 report.Repository,
                 report.Id.Value.ToString(CultureInfo.InvariantCulture),
                 report.TargetBranch,
-                report.CreatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                report.CreatedOn.ToString(DATE_FORMAT, CultureInfo.InvariantCulture),
                 report.State.ToString(),
-                report.MergedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-",
+                report.MergedOn?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? "-",
                 report.Comments.ToString(CultureInfo.InvariantCulture),
                 report.HasCorrectionsData ? report.Corrections.ToString(CultureInfo.InvariantCulture) : "Unavailable",
                 report.HasSizeDataForMode(sizeMode)
@@ -677,7 +675,7 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
                 activity.Repository,
                 activity.PullRequestId.Value.ToString(CultureInfo.InvariantCulture),
                 activity.PullRequestAuthor,
-                activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture));
         }
 
         AnsiConsole.Write(table);
@@ -707,7 +705,7 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
                 activity.Repository,
                 activity.PullRequestId.Value.ToString(CultureInfo.InvariantCulture),
                 activity.PullRequestAuthor,
-                activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture));
         }
 
         AnsiConsole.Write(table);
@@ -744,7 +742,7 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
                 $"[link={BuildCommitUrl(workspace, activity.RepositorySlug, activity.CommitHash)}]{EscapeMarkup(ShortCommitHash(activity.CommitHash))}[/]",
                 EscapeMarkup(TrimCommitMessage(activity.Message)),
                 FormatCommitActivitySize(activity, pullRequestSizeMode),
-                activity.Date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                activity.Date.ToString(DATE_TIME_FORMAT, CultureInfo.InvariantCulture));
         }
 
         AnsiConsole.Write(table);
@@ -758,9 +756,9 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
             : "Unavailable";
 
     private static string ShortCommitHash(string commitHash) =>
-        commitHash.Length <= 12
+        commitHash.Length <= SHORT_COMMIT_HASH_LENGTH
             ? commitHash
-            : commitHash[..12];
+            : commitHash[..SHORT_COMMIT_HASH_LENGTH];
 
     private static string TrimCommitMessage(string message) =>
         message
@@ -773,5 +771,24 @@ public sealed class SpectreStatisticsPresenter : IStatisticsPresenter
 
     private static string EscapeMarkup(string value) => Markup.Escape(value);
 
+    /// <summary>
+    /// A pull request and its measured value for ranking report metrics.
+    /// </summary>
+    /// <param name="Report">Pull request selected for the metric.</param>
+    /// <param name="Value">Measured metric value.</param>
     private readonly record struct MetricCandidate(PullRequestReport Report, double Value);
+    private readonly IStatisticsCalculator _statisticsCalculator;
+    private readonly IDateDiffFormatter _dateDiffFormatter;
+
+    private const int WORST_PULL_REQUEST_LIMIT = 3;
+
+    private const int MEDIAN_PERCENTILE = 50;
+
+    private const int UPPER_QUARTILE_PERCENTILE = 75;
+
+    private const string DATE_FORMAT = "yyyy-MM-dd";
+
+    private const string DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm";
+
+    private const int SHORT_COMMIT_HASH_LENGTH = 12;
 }

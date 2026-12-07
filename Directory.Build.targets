@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);AD0001</WarningsAsErrors>
+  </PropertyGroup>
+  <!-- Test SDK imports have defined IsTestProject by this point. -->
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true'">
+    <WarningsAsErrors>$(WarningsAsErrors);CS1570;CS1572;CS1573;CS1591</WarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="IsTestProject" />
+  </ItemGroup>
+  <!-- The analyzer bootstraps and then verifies its own sources in its project. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'BBDevPulse.Analyzers'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)build/BBDevPulse.Analyzers/BBDevPulse.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Update="$(MSBuildThisFileDirectory)build/BBDevPulse.Analyzers/BBDevPulse.Analyzers.csproj"
+                      ReferenceOutputAssembly="true" Condition="'$(IsTestProject)' == 'true'" />
+  </ItemGroup>
+</Project>

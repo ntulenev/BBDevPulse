@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.API;
 using BBDevPulse.Configuration;
+
+using FluentAssertions;
 
 using Microsoft.Extensions.Options;
 
@@ -56,8 +56,6 @@ public sealed class BitbucketTransportTests
         await act.Should().ThrowAsync<InvalidOperationException>();
         sent.Should().BeFalse();
     }
-
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "Constructor throws when HTTP client is null")]
     [Trait("Category", "Unit")]
@@ -237,7 +235,10 @@ public sealed class BitbucketTransportTests
         using var client = new HttpClient(new StubHttpMessageHandler(_ =>
         {
             if (++calls == 1)
+            {
                 throw new HttpRequestException("Connection reset");
+            }
+
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"displayname\":\"Alice\"}") };
         }));
         var telemetry = CreateTelemetryService();
@@ -274,7 +275,10 @@ public sealed class BitbucketTransportTests
         using var client = new HttpClient(new StubHttpMessageHandler(_ =>
         {
             if (++calls == 1)
+            {
                 throw new TaskCanceledException("Timed out", new TimeoutException());
+            }
+
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") };
         }));
         var transport = new BitbucketTransport(client, CreateRealRetryPolicy(1), CreateTelemetryService().Object);
@@ -367,4 +371,6 @@ public sealed class BitbucketTransportTests
         telemetryService.Setup(x => x.TrackRequest(It.IsAny<Uri>()));
         return telemetryService;
     }
+
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }

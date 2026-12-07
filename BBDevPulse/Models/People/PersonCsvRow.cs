@@ -15,8 +15,9 @@ public readonly record struct PersonCsvRow(string Grade, string Department, stri
     public IEnumerable<PersonCsvRow> Rows => new[] { this }.Concat(AdditionalRows ?? []);
 
     /// <summary>Compares Bitbucket and CSV UUIDs, allowing optional braces.</summary>
+    /// <param name="uuid">Bitbucket UUID to compare.</param>
     public bool MatchesUuid(UserUuid? uuid) => uuid is not null && !string.IsNullOrWhiteSpace(Uuid) &&
-        string.Equals(Uuid.Trim().Trim('{', '}'), uuid.Value.Trim().Trim('{', '}'), StringComparison.OrdinalIgnoreCase);
+    string.Equals(Uuid.Trim().Trim(UUID_OPEN_BRACE, UUID_CLOSE_BRACE), uuid.Value.Trim().Trim(UUID_OPEN_BRACE, UUID_CLOSE_BRACE), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Determines whether the row belongs to the provided team.
@@ -27,4 +28,8 @@ public readonly record struct PersonCsvRow(string Grade, string Department, stri
         !string.IsNullOrWhiteSpace(teamFilter) &&
         !string.Equals(Department, DeveloperStats.NOT_AVAILABLE, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(Department, teamFilter, StringComparison.OrdinalIgnoreCase);
+
+    private const char UUID_OPEN_BRACE = '{';
+
+    private const char UUID_CLOSE_BRACE = '}';
 }

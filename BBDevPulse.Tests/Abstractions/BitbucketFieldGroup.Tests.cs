@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Abstractions;
 

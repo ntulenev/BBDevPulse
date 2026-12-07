@@ -1,9 +1,9 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.Configuration;
 using BBDevPulse.Logic;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 using Microsoft.Extensions.Options;
 
@@ -13,7 +13,6 @@ namespace BBDevPulse.Tests.Logic;
 
 public sealed class ReportRunnerTests
 {
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "RunAsync stops before Bitbucket requests when startup is declined")]
     [Trait("Category", "Unit")]
@@ -804,5 +803,6 @@ public sealed class ReportRunnerTests
 
         return result;
     }
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }
 

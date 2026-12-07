@@ -1,8 +1,8 @@
-using FluentAssertions;
-
 using BBDevPulse.Models;
 using BBDevPulse.Presentation;
 using BBDevPulse.Tests.TestInfrastructure;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Presentation;
 

@@ -1,9 +1,9 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.Configuration;
 using BBDevPulse.Models;
 using BBDevPulse.Presentation.Pdf;
+
+using FluentAssertions;
 
 using Microsoft.Extensions.Options;
 

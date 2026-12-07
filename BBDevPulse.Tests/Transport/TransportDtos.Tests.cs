@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-using FluentAssertions;
-
 using BBDevPulse.Transport;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Transport;
 

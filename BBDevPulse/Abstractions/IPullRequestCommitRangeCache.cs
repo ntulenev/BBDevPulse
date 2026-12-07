@@ -24,7 +24,8 @@ internal interface IPullRequestCommitRangeCache
         out string? destinationCommitHash);
 
     /// <summary>
-    /// Stores source and destination commit hashes for a pull request when both are available.
+    /// Stores source and destination commit hashes for a pull request when both are
+    /// available.
     /// </summary>
     /// <param name="workspace">Workspace identifier.</param>
     /// <param name="repoSlug">Repository slug.</param>

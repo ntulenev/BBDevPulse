@@ -10,9 +10,6 @@ namespace BBDevPulse.API;
 /// </summary>
 internal sealed class BitbucketTransport : IBitbucketTransport
 {
-    private readonly HttpClient _httpClient;
-    private readonly IRetryPolicyHelper _retryPolicyHelper;
-    private readonly IBitbucketTelemetryService _telemetryService;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BitbucketTransport"/> class.
@@ -49,7 +46,7 @@ internal sealed class BitbucketTransport : IBitbucketTransport
                 {
                     var body = await response.Content.ReadAsStringAsync(token)
                         .ConfigureAwait(false);
-                    var retryAfter = response.Headers.TryGetValues("Retry-After", out var values)
+                    var retryAfter = response.Headers.TryGetValues(RETRY_AFTER_HEADER, out var values)
                         ? values.FirstOrDefault()
                         : null;
                     throw new RetryableBitbucketException(response.StatusCode, body, retryAfter);
@@ -109,9 +106,14 @@ internal sealed class BitbucketTransport : IBitbucketTransport
 
         return resolved;
     }
+    private readonly HttpClient _httpClient;
+    private readonly IRetryPolicyHelper _retryPolicyHelper;
+    private readonly IBitbucketTelemetryService _telemetryService;
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
     };
+
+    private const string RETRY_AFTER_HEADER = "Retry-After";
 }

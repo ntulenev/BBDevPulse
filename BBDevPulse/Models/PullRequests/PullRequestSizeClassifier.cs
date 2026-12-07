@@ -23,22 +23,22 @@ public static class PullRequestSizeClassifier
 
     private static string ClassifyByLines(int lineChurn)
     {
-        if (lineChurn <= 100)
+        if (lineChurn <= EXTRA_SMALL_LINE_LIMIT)
         {
             return "XS";
         }
 
-        if (lineChurn <= 300)
+        if (lineChurn <= SMALL_LINE_LIMIT)
         {
             return "S";
         }
 
-        if (lineChurn <= 700)
+        if (lineChurn <= MEDIUM_LINE_LIMIT)
         {
             return "M";
         }
 
-        if (lineChurn <= 1200)
+        if (lineChurn <= LARGE_LINE_LIMIT)
         {
             return "L";
         }
@@ -48,26 +48,42 @@ public static class PullRequestSizeClassifier
 
     private static string ClassifyByFiles(int filesChanged)
     {
-        if (filesChanged <= 2)
+        if (filesChanged <= EXTRA_SMALL_FILE_LIMIT)
         {
             return "XS";
         }
 
-        if (filesChanged <= 5)
+        if (filesChanged <= SMALL_FILE_LIMIT)
         {
             return "S";
         }
 
-        if (filesChanged <= 10)
+        if (filesChanged <= MEDIUM_FILE_LIMIT)
         {
             return "M";
         }
 
-        if (filesChanged <= 20)
+        if (filesChanged <= LARGE_FILE_LIMIT)
         {
             return "L";
         }
 
         return "XL";
     }
+
+    private const int EXTRA_SMALL_LINE_LIMIT = 100;
+
+    private const int SMALL_LINE_LIMIT = 300;
+
+    private const int MEDIUM_LINE_LIMIT = 700;
+
+    private const int LARGE_LINE_LIMIT = 1200;
+
+    private const int EXTRA_SMALL_FILE_LIMIT = 2;
+
+    private const int SMALL_FILE_LIMIT = 5;
+
+    private const int MEDIUM_FILE_LIMIT = 10;
+
+    private const int LARGE_FILE_LIMIT = 20;
 }

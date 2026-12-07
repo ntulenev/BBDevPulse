@@ -224,3 +224,39 @@ When different Bitbucket UUIDs share a name, a warning lists the name and UUIDs.
 dotnet build BBDevPulse.slnx
 dotnet test BBDevPulse.slnx
 ```
+
+Shared build settings live in `Directory.Build.props` and `Directory.Build.targets`.
+Package versions are pinned in `Directory.Packages.props`; the repository uses the
+public NuGet feed declared in `NuGet.Config`.
+
+Every production project generates XML documentation. The repository analyzer in
+`build/BBDevPulse.Analyzers` reports these build errors:
+
+| Rule | Contract |
+| --- | --- |
+| `BBD001` | Document all handwritten types, including private nested types, and declared public methods and constructors. Use a meaningful summary or a valid inherited contract. |
+| `BBD002` | Supply one nonempty `<param>` for every parameter of a documented declaration. |
+| `BBD003` | Align XML comments with declarations, respect `max_line_length`, and isolate opening and closing tags of multiline elements. |
+| `BBD004` | Read raw configuration only in top-level host composition or static DI registration accepting `IServiceCollection`. Services receive typed options. |
+| `BBD005` | Require nonnullable, nonoptional loggers; validate before work or storage, resolve manually composed loggers with `GetRequiredService`, and reject `NullLogger` substitutes. |
+| `BBD006` | Place constants and fields after other members, preserving initializer order. |
+| `BBD007` | Name nontrivial numeric values, delimiter characters and recognized protocol/date-format strings used in executable production code. |
+
+Generated code is excluded. Projects with `IsTestProject=true` are exempt from XML
+documentation and literal rules; field order and logger contracts still apply.
+Named defaults, attributes, enum values and readable test inputs remain valid.
+Review still determines whether a name or summary explains the domain meaning.
+Two existing public warning constants retain their original names for compatibility.
+
+CI also verifies imports, braces, namespaces and naming against `.editorconfig`.
+To verify that the build really rejects violations and exempts test documentation:
+
+```powershell
+./build/Verify-Standards.ps1 -Configuration Release
+```
+
+This creates isolated projects under the ignored `artifacts/standards-probes`
+directory. The analyzer first bootstraps, then verifies its own source in a second
+compilation; analyzer tests check that source as well. Report configuration is bound and registered
+in `BBDevPulse/Hosting`; the console host starts before any report service runs so
+startup validation is executed before interactive report generation.

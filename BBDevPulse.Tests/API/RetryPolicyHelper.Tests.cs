@@ -1,12 +1,12 @@
-using FluentAssertions;
+using System.Globalization;
 
 using BBDevPulse.API;
 using BBDevPulse.Configuration;
 using BBDevPulse.Models;
 
-using Microsoft.Extensions.Options;
+using FluentAssertions;
 
-using System.Globalization;
+using Microsoft.Extensions.Options;
 
 namespace BBDevPulse.Tests.API;
 
@@ -86,8 +86,6 @@ public sealed class RetryPolicyHelperTests
 
     private sealed class ManualTimeProvider : TimeProvider
     {
-        private DateTimeOffset _now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
-        private readonly List<ManualTimer> _timers = [];
 
         public override DateTimeOffset GetUtcNow() => _now;
 
@@ -110,8 +108,6 @@ public sealed class RetryPolicyHelperTests
 
         private sealed class ManualTimer(ManualTimeProvider provider, TimerCallback callback, object? state) : ITimer
         {
-            private DateTimeOffset _due;
-            private bool _disposed;
 
             public bool Change(TimeSpan dueTime, TimeSpan period)
             {
@@ -138,7 +134,11 @@ public sealed class RetryPolicyHelperTests
                 Dispose();
                 return ValueTask.CompletedTask;
             }
+            private DateTimeOffset _due;
+            private bool _disposed;
         }
+        private DateTimeOffset _now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
+        private readonly List<ManualTimer> _timers = [];
     }
 
     [Fact]

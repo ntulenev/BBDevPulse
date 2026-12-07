@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Presentation.Pdf;
+
+using FluentAssertions;
 
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;

@@ -1,9 +1,9 @@
-using FluentAssertions;
-
 using BBDevPulse.Abstractions;
 using BBDevPulse.Models;
 using BBDevPulse.Presentation;
 using BBDevPulse.Tests.TestInfrastructure;
+
+using FluentAssertions;
 
 using Moq;
 
@@ -13,7 +13,6 @@ namespace BBDevPulse.Tests.Presentation;
 
 public sealed class SpectreReportPresenterTests
 {
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact]
     public void RenderReportShowsCollisionBeforeStatistics()
@@ -661,5 +660,6 @@ public sealed class SpectreReportPresenterTests
     {
         return new Repository(new RepoName(name), new RepoSlug(slug));
     }
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }
 

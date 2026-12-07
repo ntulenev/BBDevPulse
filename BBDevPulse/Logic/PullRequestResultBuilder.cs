@@ -1,17 +1,42 @@
-using BBDevPulse.Models;
 using BBDevPulse.Abstractions;
+using BBDevPulse.Models;
 
 namespace BBDevPulse.Logic;
 
 // Builds a complete contribution from loaded data without network or cache access.
+/// <summary>
+/// Builds a complete report contribution from already loaded pull request data.
+/// </summary>
 internal static class PullRequestResultBuilder
 {
+    /// <summary>The outcome of applying author, date and team selection rules.</summary>
     public enum Selection { Included, MissingAuthor, OutOfPeriod, OutsideTeam }
 
+    /// <summary>
+    /// Pull request eligibility together with the identities and activity used to decide
+    /// it.
+    /// </summary>
+    /// <param name="Selection">Eligibility result for the pull request.</param>
+    /// <param name="Author">Index of the synthetic author.</param>
+    /// <param name="IncludeAuthor">
+    /// Whether the author contributes to authored PR statistics.
+    /// </param>
+    /// <param name="Observed">Identities observed during eligibility analysis.</param>
+    /// <param name="Activity">Analyzed activity when the author is eligible.</param>
     internal sealed record Evaluation(
         Selection Selection, DeveloperIdentity? Author, bool IncludeAuthor,
         IReadOnlyList<DeveloperIdentity> Observed, PullRequestActivityAnalysis.Result? Activity);
 
+    /// <summary>
+    /// Applies author, date and team selection rules to a loaded snapshot.
+    /// </summary>
+    /// <param name="pr">Pull request being analyzed.</param>
+    /// <param name="parameters">Selection rules and calendar for the report.</param>
+    /// <param name="snapshot">Loaded activities, commits and size measurements.</param>
+    /// <param name="isIncluded">
+    /// Predicate testing membership in the selected team.
+    /// </param>
+    /// <param name="activityAnalyzer">Policy that updates activity statistics.</param>
     public static Evaluation Evaluate(PullRequest pr, ReportParameters parameters,
         PullRequestAnalysisSnapshot snapshot, Func<DeveloperIdentity, bool> isIncluded,
         IActivityAnalyzer activityAnalyzer)
@@ -19,7 +44,9 @@ internal static class PullRequestResultBuilder
         var author = pr.Author?.ToDeveloperIdentity();
         var observed = new List<DeveloperIdentity> { author ?? new DeveloperIdentity(null, new DisplayName("unknown")) };
         if (!author.HasValue || author.Value.Uuid is null)
+        {
             return new Evaluation(Selection.MissingAuthor, author, false, observed, null);
+        }
 
         var includeAuthor = !parameters.HasTeamFilter || isIncluded(author.Value);
         var activity = PullRequestActivityAnalysis.Analyze(pr, snapshot, parameters, author, isIncluded, activityAnalyzer);
@@ -31,15 +58,39 @@ internal static class PullRequestResultBuilder
         return new Evaluation(selection, author, includeAuthor, observed, activity);
     }
 
+    /// <summary>
+    /// Creates a report contribution from a previously evaluated pull request.
+    /// </summary>
+    /// <param name="repo">Repository containing the pull request.</param>
+    /// <param name="pr">Pull request being analyzed.</param>
+    /// <param name="parameters">Selection rules and calendar for the report.</param>
+    /// <param name="snapshot">Loaded activities, commits and size measurements.</param>
+    /// <param name="evaluation">
+    /// Previously computed eligibility and activity results.
+    /// </param>
     public static PullRequestAnalysisResult Complete(Repository repo, PullRequest pr, ReportParameters parameters,
         PullRequestAnalysisSnapshot snapshot, Evaluation evaluation)
     {
         if (evaluation.Selection != Selection.Included)
+        {
             return PullRequestAnalysisResult.Skipped(parameters.Workspace, repo.Slug, pr.Id, evaluation.Observed);
+        }
+
         return Create(repo, pr, parameters, snapshot, evaluation.Observed, evaluation.Author,
             evaluation.IncludeAuthor, evaluation.Activity!);
     }
 
+    /// <summary>
+    /// Evaluates and builds the contribution of a loaded pull request snapshot.
+    /// </summary>
+    /// <param name="repo">Repository containing the pull request.</param>
+    /// <param name="pr">Pull request being analyzed.</param>
+    /// <param name="parameters">Selection rules and calendar for the report.</param>
+    /// <param name="snapshot">Loaded activities, commits and size measurements.</param>
+    /// <param name="isIncluded">
+    /// Predicate testing membership in the selected team.
+    /// </param>
+    /// <param name="activityAnalyzer">Policy that updates activity statistics.</param>
     public static PullRequestAnalysisResult Analyze(Repository repo, PullRequest pr, ReportParameters parameters,
         PullRequestAnalysisSnapshot snapshot, Func<DeveloperIdentity, bool> isIncluded, IActivityAnalyzer activityAnalyzer) =>
         Complete(repo, pr, parameters, snapshot, Evaluate(pr, parameters, snapshot, isIncluded, activityAnalyzer));

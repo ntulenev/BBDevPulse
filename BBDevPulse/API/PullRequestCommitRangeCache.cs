@@ -58,7 +58,14 @@ internal sealed class PullRequestCommitRangeCache : IPullRequestCommitRangeCache
     private static string BuildCacheKey(Workspace workspace, RepoSlug repoSlug, int pullRequestId) =>
         $"{workspace.Value}/{repoSlug.Value}/{pullRequestId.ToString(CultureInfo.InvariantCulture)}";
 
-    private readonly ConcurrentDictionary<string, PullRequestCommitRange> _pullRequestCommitRanges = new(StringComparer.Ordinal);
-
+    /// <summary>
+    /// The source and destination revisions used to measure a pull request.
+    /// </summary>
+    /// <param name="SourceCommitHash">Source revision used for the diff.</param>
+    /// <param name="DestinationCommitHash">
+    /// Destination revision used for the diff.
+    /// </param>
     private readonly record struct PullRequestCommitRange(string SourceCommitHash, string DestinationCommitHash);
+
+    private readonly ConcurrentDictionary<string, PullRequestCommitRange> _pullRequestCommitRanges = new(StringComparer.Ordinal);
 }

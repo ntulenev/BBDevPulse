@@ -1,6 +1,6 @@
-using FluentAssertions;
-
 using BBDevPulse.Configuration;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.Configuration;
 

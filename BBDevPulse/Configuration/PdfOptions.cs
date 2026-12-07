@@ -5,7 +5,6 @@ namespace BBDevPulse.Configuration;
 /// </summary>
 public sealed class PdfOptions
 {
-    private const string DEFAULT_OUTPUT_PATH = "bbdevpulse-report.pdf";
 
     /// <summary>
     /// Gets or sets whether PDF report generation is enabled.
@@ -26,4 +25,5 @@ public sealed class PdfOptions
     {
         return ReportOutputPath.Resolve(OutputPath, DEFAULT_OUTPUT_PATH, ".pdf", teamFilter);
     }
+    private const string DEFAULT_OUTPUT_PATH = "bbdevpulse-report.pdf";
 }

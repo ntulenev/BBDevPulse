@@ -2,8 +2,13 @@ using BBDevPulse.Models;
 
 namespace BBDevPulse.Logic;
 
+/// <summary>Builds team choices from departments in people metadata.</summary>
 internal static class TeamFilterCatalog
 {
+    /// <summary>
+    /// Groups people by department and orders the resulting team and member choices.
+    /// </summary>
+    /// <param name="peopleByName">People metadata indexed by display name.</param>
     public static List<TeamFilterOption> Create(IReadOnlyDictionary<DisplayName, PersonCsvRow> peopleByName) =>
         peopleByName
             .SelectMany(static entry => entry.Value.Rows.Select(row => (entry.Key, Value: row)))

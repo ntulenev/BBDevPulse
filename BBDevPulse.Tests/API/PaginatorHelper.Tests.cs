@@ -1,7 +1,7 @@
-using FluentAssertions;
-
 using BBDevPulse.API;
 using BBDevPulse.Models;
+
+using FluentAssertions;
 
 namespace BBDevPulse.Tests.API;
 
@@ -54,8 +54,6 @@ public sealed class PaginatorHelperTests
         await FluentActions.Invoking(ReadAsync).Should().ThrowAsync<InvalidOperationException>();
         fetches.Should().Be(2);
     }
-
-    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
     [Fact(DisplayName = "ReadAllAsync throws when first page is null")]
     [Trait("Category", "Unit")]
@@ -219,4 +217,6 @@ public sealed class PaginatorHelperTests
 
         return result;
     }
+
+    private readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 }

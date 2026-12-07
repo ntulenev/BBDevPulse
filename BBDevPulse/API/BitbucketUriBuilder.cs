@@ -17,7 +17,7 @@ internal sealed class BitbucketUriBuilder : IBitbucketUriBuilder
             return new Uri(path, UriKind.Relative);
         }
 
-        var separator = path.Contains('?', StringComparison.Ordinal) ? '&' : '?';
+        var separator = path.Contains(QUERY_START, StringComparison.Ordinal) ? QUERY_SEPARATOR : QUERY_START;
         var fieldsValue = Uri.EscapeDataString(string.Join(",", fields));
         return new Uri($"{path}{separator}fields={fieldsValue}", UriKind.Relative);
     }
@@ -125,4 +125,8 @@ internal sealed class BitbucketUriBuilder : IBitbucketUriBuilder
                 "values.lines_removed"
             ]
         };
+
+    private const char QUERY_START = '?';
+
+    private const char QUERY_SEPARATOR = '&';
 }
