@@ -1,6 +1,8 @@
 using BBDevPulse.Abstractions;
 using BBDevPulse.Configuration;
 
+using Microsoft.Extensions.Options;
+
 namespace BBDevPulse.Logic;
 
 /// <summary>
@@ -8,23 +10,35 @@ namespace BBDevPulse.Logic;
 /// </summary>
 internal sealed class DemoReportRunner : IReportRunner
 {
+    /// <summary>
+    /// Creates a runner for the interactive synthetic report.
+    /// </summary>
+    /// <param name="presenter">Displays settings, prompts, and report output.</param>
+    /// <param name="publisher">Writes the demo report files.</param>
+    /// <param name="options">Provides the configured developer detail setting.</param>
     public DemoReportRunner(
         IReportPresenter presenter,
-        ReportFilePublisher publisher)
+        ReportFilePublisher publisher,
+        IOptions<BitbucketOptions> options)
     {
         ArgumentNullException.ThrowIfNull(presenter);
         ArgumentNullException.ThrowIfNull(publisher);
+        ArgumentNullException.ThrowIfNull(options);
+        _options = options.Value;
         _presenter = presenter;
         _publisher = publisher;
     }
 
+    /// <inheritdoc />
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var peopleByName = await DemoPeopleCsv.LoadAsync(cancellationToken).ConfigureAwait(false);
         var teams = TeamFilterCatalog.Create(peopleByName);
         var teamFilter = teams.Count == 0 ? null : _presenter.SelectTeamFilter(teams, peopleByName.Values.Sum(static row => row.Rows.Count()));
-        var reportData = DemoReportData.Create(peopleByName, teamFilter);
+        var showDetails = _presenter.SelectDeveloperDetails(
+            _options.ShowAllDetailsForDevelopers);
+        var reportData = DemoReportData.Create(peopleByName, teamFilter, showDetails);
         var htmlName = Path.GetFileName(DemoReportOptions.Html.ResolveOutputPath(teamFilter));
         var pdfName = Path.GetFileName(DemoReportOptions.Pdf.ResolveOutputPath(teamFilter));
         _presenter.RenderDemoSettings(reportData.Parameters, htmlName, pdfName);
@@ -40,4 +54,5 @@ internal sealed class DemoReportRunner : IReportRunner
 
     private readonly IReportPresenter _presenter;
     private readonly ReportFilePublisher _publisher;
+    private readonly BitbucketOptions _options;
 }

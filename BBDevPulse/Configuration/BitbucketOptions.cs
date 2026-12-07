@@ -150,7 +150,17 @@ public sealed class BitbucketOptions
     /// </summary>
     /// <param name="teamFilter">Team selected from the people CSV.</param>
     /// <returns>Parameters for the report.</returns>
-    public Models.ReportParameters CreateReportParameters(string? teamFilter = null)
+    public Models.ReportParameters CreateReportParameters(string? teamFilter = null) =>
+        CreateReportParameters(teamFilter, ShowAllDetailsForDevelopers);
+
+    /// <summary>
+    /// Builds report parameters using the detail level selected at startup.
+    /// </summary>
+    /// <param name="teamFilter">Team selected from the people CSV.</param>
+    /// <param name="showDeveloperDetails">Whether to include developer details.</param>
+    /// <returns>Parameters for this run.</returns>
+    internal Models.ReportParameters CreateReportParameters(
+        string? teamFilter, bool showDeveloperDetails)
     {
         var calendar = ReportCalendar.FromOptions(this);
         var workspace = new Models.Workspace(Workspace);
@@ -176,7 +186,7 @@ public sealed class BitbucketOptions
             PullRequestSizeMode,
             teamFilter,
             ShowDeveloperUuidInStats,
-            ShowAllDetailsForDevelopers,
+            showDeveloperDetails,
             calendar.ToExclusive,
             forcedIncludeDates: calendar.ForcedIncludeDates);
     }

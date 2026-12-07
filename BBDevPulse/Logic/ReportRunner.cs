@@ -53,7 +53,9 @@ internal sealed class ReportRunner : IReportRunner
         var peopleByName = await _peopleCsvProvider.GetPeopleByDisplayNameAsync(cancellationToken).ConfigureAwait(false);
         var teams = TeamFilterCatalog.Create(peopleByName);
         var teamFilter = teams.Count == 0 ? null : _presenter.SelectTeamFilter(teams, peopleByName.Values.Sum(static row => row.Rows.Count()));
-        var parameters = _options.CreateReportParameters(teamFilter);
+        var showDetails = _presenter.SelectDeveloperDetails(
+            _options.ShowAllDetailsForDevelopers);
+        var parameters = _options.CreateReportParameters(teamFilter, showDetails);
         var htmlOptions = _options.Html ?? new HtmlOptions();
         var pdfOptions = _options.Pdf ?? new PdfOptions();
         var htmlFileName = htmlOptions.Enabled ? Path.GetFileName(htmlOptions.ResolveOutputPath(teamFilter)) : null;

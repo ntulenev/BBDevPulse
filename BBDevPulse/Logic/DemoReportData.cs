@@ -27,7 +27,16 @@ internal static class DemoReportData
         new(26, 2, 3, PullRequestState.Merged, 5, 2, 8, 220, 67, 38)
     ];
 
-    public static ReportData Create(IReadOnlyDictionary<DisplayName, PersonCsvRow> peopleByName, string? teamFilter = null)
+    /// <summary>
+    /// Builds the synthetic report for the selected team and detail level.
+    /// </summary>
+    /// <param name="peopleByName">Synthetic people indexed by display name.</param>
+    /// <param name="teamFilter">Team to include, or null for all teams.</param>
+    /// <param name="showDeveloperDetails">Whether to include developer details.</param>
+    public static ReportData Create(
+        IReadOnlyDictionary<DisplayName, PersonCsvRow> peopleByName,
+        string? teamFilter = null,
+        bool showDeveloperDetails = true)
     {
         var start = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddDays(-30);
         var end = start.AddDays(31);
@@ -44,7 +53,7 @@ internal static class DemoReportData
             pullRequestSizeMode: PullRequestSizeMode.Files,
             teamFilter: teamFilter,
             showDeveloperUuidInStats: false,
-            showAllDetailsForDevelopers: true,
+            showAllDetailsForDevelopers: showDeveloperDetails,
             toDateExclusive: end,
             isDemo: true);
         var accumulator = new ReportAccumulator(parameters, peopleByName);

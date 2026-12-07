@@ -37,6 +37,13 @@ public interface IReportPresenter
     bool ConfirmStart();
 
     /// <summary>
+    /// Prompts for the per-developer detail setting for this run.
+    /// </summary>
+    /// <param name="configuredValue">The value from the report configuration.</param>
+    /// <returns>Whether to include detailed per-developer activity.</returns>
+    bool SelectDeveloperDetails(bool configuredValue);
+
+    /// <summary>
     /// Lets the user choose one of the teams found in the people CSV, or all teams.
     /// </summary>
     /// <param name="teams">Distinct teams and their members.</param>
