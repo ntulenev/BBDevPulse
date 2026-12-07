@@ -33,10 +33,12 @@ internal static class DemoReportData
     /// <param name="peopleByName">Synthetic people indexed by display name.</param>
     /// <param name="teamFilter">Team to include, or null for all teams.</param>
     /// <param name="showDeveloperDetails">Whether to include developer details.</param>
+    /// <param name="showMainMetricsOnTop">Whether to show the main metrics first.</param>
     public static ReportData Create(
         IReadOnlyDictionary<DisplayName, PersonCsvRow> peopleByName,
         string? teamFilter = null,
-        bool showDeveloperDetails = true)
+        bool showDeveloperDetails = true,
+        bool showMainMetricsOnTop = false)
     {
         var start = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddDays(-30);
         var end = start.AddDays(31);
@@ -55,7 +57,8 @@ internal static class DemoReportData
             showDeveloperUuidInStats: false,
             showAllDetailsForDevelopers: showDeveloperDetails,
             toDateExclusive: end,
-            isDemo: true);
+            isDemo: true,
+            showMainMetricsOnTop: showMainMetricsOnTop);
         var accumulator = new ReportAccumulator(parameters, peopleByName);
         var identities = Developers.Select(name =>
             new DeveloperIdentity(new UserUuid("demo:" + name), new DisplayName(name))).ToArray();

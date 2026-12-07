@@ -21,12 +21,14 @@ public sealed class DemoReportRunnerTests
         var presented = false;
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.SelectDeveloperDetails(true)).Returns(false);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.SelectTeamFilter(
                 It.Is<IReadOnlyList<TeamFilterOption>>(teams => teams.Count == 3 &&
                     teams.Any(team => team.Name == "Platform" && team.Members.Count == 2)), 4))
             .Returns((string?)null);
         presenter.Setup(x => x.RenderDemoSettings(
-                It.Is<ReportParameters>(p => p.IsDemo && !p.ShowAllDetailsForDevelopers),
+                It.Is<ReportParameters>(p => p.IsDemo && !p.ShowAllDetailsForDevelopers &&
+                    p.ShowMainMetricsOnTop),
                 It.Is<string>(name => name.StartsWith("bbdevpulse-demo-report_", StringComparison.Ordinal) &&
                     name.EndsWith(".html", StringComparison.Ordinal) && Path.GetFileName(name) == name),
                 It.Is<string>(name => name.StartsWith("bbdevpulse-demo-report_", StringComparison.Ordinal) &&
@@ -79,6 +81,7 @@ public sealed class DemoReportRunnerTests
     {
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(true);
+        presenter.Setup(x => x.SelectMainMetricsOnTop(false)).Returns(true);
         presenter.Setup(x => x.SelectTeamFilter(It.IsAny<IReadOnlyList<TeamFilterOption>>(), 4))
             .Returns("Platform");
         presenter.Setup(x => x.RenderDemoSettings(

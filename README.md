@@ -21,7 +21,7 @@ The committed sample `BBDevPulse/appsettings.example.json` enables demo mode. Wi
 dotnet run --project BBDevPulse/BBDevPulse.csproj
 ```
 
-Choose **Do not apply team filter** or one of the synthetic teams. The menu shows a count for each team; selecting one previews its people and grades before the report settings and confirmation prompt. Confirm to render the report. Demo mode reads an [embedded synthetic people CSV](BBDevPulse/Demo/people.csv), uses synthetic repositories, PRs, and activity, and does not access Bitbucket or the configured `PeopleCsvPath`. Credentials and other live Bitbucket settings are not needed for this mode.
+Choose **Do not apply team filter** or one of the synthetic teams. The menu shows a count for each team; selecting one previews its people and grades before the report settings and confirmation prompt. At the `ShowMainMetricsOnTop` prompt, type `true` to include the main metrics panel, then confirm to render the report. Demo mode reads an [embedded synthetic people CSV](BBDevPulse/Demo/people.csv), uses synthetic repositories, PRs, and activity, and does not access Bitbucket or the configured `PeopleCsvPath`. Credentials and other live Bitbucket settings are not needed for this mode.
 
 Demo mode always writes dated `bbdevpulse-demo-report_*.html` and `bbdevpulse-demo-report_*.pdf` files to the current working directory. Selecting a team adds its normalized name to the beginning of each filename. The configured HTML/PDF paths and `Html.OpenInBrowser` are ignored in demo mode.
 
@@ -31,11 +31,15 @@ Team selection, with the **Platform** option highlighted:
 
 ![Demo terminal team-filter selection](screenshots/demo-team-filter.png)
 
-Startup logo, tool description, and settings shown after selecting Platform, before confirming the run:
+For this Platform run, the default is `false`. Typing `true` enables **Main metrics on top** in the settings preview.
 
 ![Demo terminal startup settings and confirmation prompt](screenshots/demo-start-settings.png)
 
-The generated HTML report shows the selected team and highlights PRs authored outside it:
+The console opens the report with all nine values in one panel.
+
+![Platform console report with the main metrics panel](screenshots/demo-main-metrics.png)
+
+The HTML report opens with the same values. The team filter and PR list follow below.
 
 ![Synthetic Platform HTML report](screenshots/demo-html-report.png)
 
@@ -55,7 +59,7 @@ For a first live run, copy `BBDevPulse/appsettings.example.json` to `BBDevPulse/
 Before any Bitbucket request, the application:
 
 1. Reads `PeopleCsvPath` if configured and accessible. When it finds departments, it offers a team picker. Choosing a team shows its people and grades in pages of 12.
-2. Prompts for per-developer details. In both live and demo mode, press Enter to keep the configured `ShowAllDetailsForDevelopers` value, or type `true` or `false` to change it for this run.
+2. Prompts for `ShowAllDetailsForDevelopers` and `ShowMainMetricsOnTop` separately. In both live and demo mode, press Enter at either prompt to keep its configured value, or type `true` or `false` for this run.
 3. Shows the effective UTC date window, dates excluded from duration calculations, workspace and Bitbucket user, repository selection rules, merge target branches, PR time and size modes, developer output options, and planned output filenames.
 4. Waits for confirmation before authenticating and loading repositories.
 
@@ -84,6 +88,7 @@ All report settings belong to the `Bitbucket` object. A local build copies the c
 | `PeopleCsvPath` | Optional file for live developer metadata and team choices; see [People CSV](#people-csv). |
 | `ShowDeveloperUuidInStats` | Show Bitbucket UUIDs beside developers in statistics; default `false`. |
 | `ShowAllDetailsForDevelopers` | Include per-developer PR, comment, approval, and commit details; default `false`. May substantially increase generation time. |
+| `ShowMainMetricsOnTop` | Show a boxed summary at the top of the console, HTML and PDF reports. Defaults to `false`. |
 | `Telemetry.Enabled` | Show live API request and cache telemetry in the console; default `true`. |
 | `Html.Enabled`, `Html.OutputPath`, `Html.OpenInBrowser` | Generate HTML at the specified path and optionally open it. |
 | `Pdf.Enabled`, `Pdf.OutputPath` | Generate PDF at the specified path. |
@@ -179,6 +184,8 @@ The application collects PR results concurrently in an accumulator, then applies
 With a team chosen from the [people CSV](#people-csv), the PR table includes PRs authored by team members and external-author PRs on which team members were active. External-author rows are marked in orange in the console and PDF. Only team-authored PRs contribute to PR metrics; review activity on external PRs still contributes to the selected developers' statistics.
 
 ## Reports and metrics
+
+With `ShowMainMetricsOnTop` enabled, the first panel groups the values for copying into another report. First response and merge time use the **75P** rows of TTFR and Merge Time Stats, in decimal hours. PR size (files or changed lines), comments per PR, PRs per developer and corrections also use their respective **75P** rows. PRs created, merged and rejected use the three **PR Throughput** totals for the selected period. The panel respects the same team, calendar and data-availability rules as the detailed tables. An empty percentile sample displays `N/A`. A measured zero displays as zero.
 
 The console, HTML, and PDF show PR and developer tables, PR throughput, merge time, time to first reaction (TTFR), comments, peer comments, corrections, PR size, and worst PRs by metric. When enabled, developer detail sections include authored PRs, comments, approvals, and follow-up commits. HTML detailed tables support sorting and filtering; summary statistic tables are static.
 

@@ -26,6 +26,7 @@ public sealed class ReportParameters
     /// <param name="toDateExclusive">Optional exclusive upper bound for the report range.</param>
     /// <param name="forcedIncludeDates">Dates counted as working days regardless of weekend or exclusion rules.</param>
     /// <param name="isDemo">Whether the report uses built-in synthetic data.</param>
+    /// <param name="showMainMetricsOnTop">Whether to show the main metrics first.</param>
     public ReportParameters(
         DateTimeOffset filterDate,
         Workspace workspace,
@@ -42,7 +43,8 @@ public sealed class ReportParameters
         bool showAllDetailsForDevelopers = false,
         DateTimeOffset? toDateExclusive = null,
         bool isDemo = false,
-        IReadOnlyList<DateOnly>? forcedIncludeDates = null)
+        IReadOnlyList<DateOnly>? forcedIncludeDates = null,
+        bool showMainMetricsOnTop = false)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(repoNameFilter);
@@ -94,6 +96,7 @@ public sealed class ReportParameters
         ShowAllDetailsForDevelopers = showAllDetailsForDevelopers;
         ToDateExclusive = toDateExclusive;
         IsDemo = isDemo;
+        ShowMainMetricsOnTop = showMainMetricsOnTop;
         ExcludedDays = excludedDays?.ToFrozenSet() ?? FrozenSet<DateOnly>.Empty;
         ForcedIncludeDates = forcedIncludeDates?.ToFrozenSet() ?? FrozenSet<DateOnly>.Empty;
     }
@@ -167,6 +170,11 @@ public sealed class ReportParameters
     /// Gets optional exclusive upper bound for the report range.
     /// </summary>
     public DateTimeOffset? ToDateExclusive { get; }
+
+    /// <summary>
+    /// Gets whether the report starts with a main metrics summary.
+    /// </summary>
+    public bool ShowMainMetricsOnTop { get; }
 
     /// <summary>
     /// Indicates that this report contains only built-in synthetic data.

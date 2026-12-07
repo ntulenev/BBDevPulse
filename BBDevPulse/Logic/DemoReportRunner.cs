@@ -38,7 +38,8 @@ internal sealed class DemoReportRunner : IReportRunner
         var teamFilter = teams.Count == 0 ? null : _presenter.SelectTeamFilter(teams, peopleByName.Values.Sum(static row => row.Rows.Count()));
         var showDetails = _presenter.SelectDeveloperDetails(
             _options.ShowAllDetailsForDevelopers);
-        var reportData = DemoReportData.Create(peopleByName, teamFilter, showDetails);
+        var showMainMetrics = _presenter.SelectMainMetricsOnTop(_options.ShowMainMetricsOnTop);
+        var reportData = DemoReportData.Create(peopleByName, teamFilter, showDetails, showMainMetrics);
         var htmlName = Path.GetFileName(DemoReportOptions.Html.ResolveOutputPath(teamFilter));
         var pdfName = Path.GetFileName(DemoReportOptions.Pdf.ResolveOutputPath(teamFilter));
         _presenter.RenderDemoSettings(reportData.Parameters, htmlName, pdfName);

@@ -112,6 +112,26 @@ public sealed class SpectreReportPresenterTests
         output.Should().Contain("Please enter true or false.");
     }
 
+    [Theory]
+    [InlineData(false, "", false)]
+    [InlineData(true, "", true)]
+    [InlineData(false, "true", true)]
+    [InlineData(true, "false", false)]
+    public void SelectMainMetricsOnTopUsesConfiguredValueOrOverride(
+        bool configured, string input, bool expected)
+    {
+        var presenter = CreateSut();
+        var output = TestConsoleRunner.Run(console =>
+        {
+            _ = console.Interactive();
+            console.Input.PushTextWithEnter(input);
+            presenter.SelectMainMetricsOnTop(configured).Should().Be(expected);
+        });
+
+        output.Should().Contain(configured
+            ? "ShowMainMetricsOnTop is true" : "ShowMainMetricsOnTop is false");
+    }
+
     [Fact(DisplayName = "Team menu shows counts and selected team members with grades")]
     public void SelectTeamFilterWhenTeamChosenShowsMembers()
     {

@@ -159,8 +159,28 @@ public sealed class HtmlContentComposer : IHtmlContentComposer
                 ["__SIZE_MODE__"] = HtmlPresentationHelpers.Encode(GetPullRequestSizeMetricLabel(pullRequestSizeMode)),
                 ["__TEAM_FILTER__"] = HtmlPresentationHelpers.Encode(reportData.Parameters.TeamFilter ?? "(all developers)"),
                 ["__IDENTITY_WARNING__"] = warning.ToString(),
+                ["__MAIN_METRICS__"] = reportData.Parameters.ShowMainMetricsOnTop
+                    ? BuildMainMetrics(reportData) : string.Empty,
                 ["__CONTENT__"] = content.ToString()
             });
+    }
+
+    private string BuildMainMetrics(ReportData reportData)
+    {
+        var html = new StringBuilder("<section class=\"main-metrics\" id=\"main-metrics\">");
+        _ = html.Append("<h2>").Append(MainMetrics.Title).Append("</h2><p>")
+            .Append(MainMetrics.Caption).Append("</p><dl>");
+        foreach (var row in MainMetrics.GetRows(reportData, _statisticsCalculator))
+        {
+            foreach (var (label, value) in row)
+            {
+                _ = html.Append("<div><dt>").Append(HtmlPresentationHelpers.Encode(label))
+                    .Append("</dt><dd>").Append(HtmlPresentationHelpers.Encode(value))
+                    .Append("</dd></div>");
+            }
+        }
+
+        return html.Append("</dl></section>").ToString();
     }
 
     private string BuildPullRequestTable(ReportData reportData, List<PullRequestReport> reports)

@@ -55,7 +55,8 @@ internal sealed class ReportRunner : IReportRunner
         var teamFilter = teams.Count == 0 ? null : _presenter.SelectTeamFilter(teams, peopleByName.Values.Sum(static row => row.Rows.Count()));
         var showDetails = _presenter.SelectDeveloperDetails(
             _options.ShowAllDetailsForDevelopers);
-        var parameters = _options.CreateReportParameters(teamFilter, showDetails);
+        var showMainMetrics = _presenter.SelectMainMetricsOnTop(_options.ShowMainMetricsOnTop);
+        var parameters = _options.CreateReportParameters(teamFilter, showDetails, showMainMetrics);
         var htmlOptions = _options.Html ?? new HtmlOptions();
         var pdfOptions = _options.Pdf ?? new PdfOptions();
         var htmlFileName = htmlOptions.Enabled ? Path.GetFileName(htmlOptions.ResolveOutputPath(teamFilter)) : null;
