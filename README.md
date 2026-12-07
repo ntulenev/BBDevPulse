@@ -55,8 +55,9 @@ For a first live run, copy `BBDevPulse/appsettings.example.json` to `BBDevPulse/
 Before any Bitbucket request, the application:
 
 1. Reads `PeopleCsvPath` if configured and accessible. When it finds departments, it offers a team picker. Choosing a team shows its people and grades in pages of 12.
-2. Shows the effective UTC date window, dates excluded from duration calculations, workspace and Bitbucket user, repository selection rules, merge target branches, PR time and size modes, developer output options, and planned output filenames.
-3. Waits for confirmation before authenticating and loading repositories.
+2. Prompts for per-developer details. In both live and demo mode, press Enter to keep the configured `ShowAllDetailsForDevelopers` value, or type `true` or `false` to change it for this run.
+3. Shows the effective UTC date window, dates excluded from duration calculations, workspace and Bitbucket user, repository selection rules, merge target branches, PR time and size modes, developer output options, and planned output filenames.
+4. Waits for confirmation before authenticating and loading repositories.
 
 The startup warning highlights that `ShowAllDetailsForDevelopers = true` can substantially increase report generation time. If the people CSV is missing or inaccessible, the run continues without a team picker or team filter.
 

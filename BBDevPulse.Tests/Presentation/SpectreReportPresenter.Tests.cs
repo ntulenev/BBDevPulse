@@ -75,6 +75,43 @@ public sealed class SpectreReportPresenterTests
         TestConsoleRunner.Run(_ => presenter.RenderReport(data)).Replace("\n", " ").Replace("\r", "").Replace("  ", " ").Should().Contain(ReportData.MissingUserUuidWarning);
     }
 
+    [Theory]
+    [InlineData(true, "", true)]
+    [InlineData(false, "", false)]
+    [InlineData(true, "false", false)]
+    [InlineData(false, "true", true)]
+    public void SelectDeveloperDetailsUsesConfiguredValueOrOverride(
+        bool configured, string input, bool expected)
+    {
+        var presenter = CreateSut();
+        var output = TestConsoleRunner.Run(console =>
+        {
+            _ = console.Interactive();
+            console.Input.PushTextWithEnter(input);
+            presenter.SelectDeveloperDetails(configured).Should().Be(expected);
+        });
+
+        output.Should().Contain(configured
+            ? "ShowAllDetailsForDevelopers is true"
+            : "ShowAllDetailsForDevelopers is false");
+        output.Should().Contain(configured ? "type false" : "type true");
+    }
+
+    [Fact]
+    public void SelectDeveloperDetailsRetriesInvalidInput()
+    {
+        var presenter = CreateSut();
+        var output = TestConsoleRunner.Run(console =>
+        {
+            _ = console.Interactive();
+            console.Input.PushTextWithEnter("maybe");
+            console.Input.PushTextWithEnter("false");
+            presenter.SelectDeveloperDetails(true).Should().BeFalse();
+        });
+
+        output.Should().Contain("Please enter true or false.");
+    }
+
     [Fact(DisplayName = "Team menu shows counts and selected team members with grades")]
     public void SelectTeamFilterWhenTeamChosenShowsMembers()
     {

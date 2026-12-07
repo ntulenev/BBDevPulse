@@ -26,6 +26,22 @@ public sealed class SpectreReportPresenter : IReportPresenter
     public bool ConfirmStart() => AnsiConsole.Confirm("Start loading data from Bitbucket?", defaultValue: false);
 
     /// <inheritdoc />
+    public bool SelectDeveloperDetails(bool configuredValue)
+    {
+        var current = configuredValue ? "true" : "false";
+        var alternative = configuredValue
+            ? "false to skip per-developer details"
+            : "true to include per-developer details";
+        var prompt = new TextPrompt<bool>(
+            $"ShowAllDetailsForDevelopers is {current}. " +
+            $"Press Enter to keep it, or type {alternative} for this run.")
+            .DefaultValue(configuredValue)
+            .HideDefaultValue()
+            .ValidationErrorMessage("Please enter true or false.");
+        return AnsiConsole.Prompt(prompt);
+    }
+
+    /// <inheritdoc />
     public string? SelectTeamFilter(IReadOnlyList<TeamFilterOption> teams, int totalPeople) =>
         SpectreTeamSelector.SelectTeamFilter(teams, totalPeople);
 

@@ -21,6 +21,7 @@ public sealed class ReportRunnerTests
     {
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         var settingsShown = false;
+        presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()))
             .Callback(() => settingsShown = true);
         presenter.Setup(x => x.ConfirmStart())
@@ -283,7 +284,12 @@ public sealed class ReportRunnerTests
 
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()))
-            .Callback(() => authRequests.Should().Be(0));
+            .Callback<ReportParameters, string, string?, string?>((parameters, _, _, _) =>
+            {
+                parameters.ShowAllDetailsForDevelopers.Should().BeTrue();
+                authRequests.Should().Be(0);
+            });
+        presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(true);
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
         presenter.Setup(x => x.AnnounceAuthAsync(
                 It.Is<Func<CancellationToken, Task<AuthUser>>>(fetchUser => fetchUser != null),
@@ -330,7 +336,8 @@ public sealed class ReportRunnerTests
             .Returns((int _, Func<Action<RepositoryAnalysisProgress>, CancellationToken, Task> run, CancellationToken token) =>
                 run(_ => { }, token));
         presenter.Setup(x => x.RenderReport(
-                It.Is<ReportData>(data => data.Parameters.Workspace.Value == "workspace")))
+                It.Is<ReportData>(data => data.Parameters.Workspace.Value == "workspace" &&
+                    data.Parameters.ShowAllDetailsForDevelopers)))
             .Callback(() => renderReportCalls++);
         presenter.Setup(x => x.RenderTelemetrySummary(
                 It.Is<BitbucketTelemetrySnapshot>(snapshot => snapshot.IsEnabled)))
@@ -429,6 +436,7 @@ public sealed class ReportRunnerTests
 
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()));
+        presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
         presenter.Setup(x => x.AnnounceAuthAsync(
                 It.Is<Func<CancellationToken, Task<AuthUser>>>(fetchUser => fetchUser != null),
@@ -548,6 +556,7 @@ public sealed class ReportRunnerTests
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
         presenter.Setup(x => x.RenderRunSettings(It.IsAny<ReportParameters>(), "user", It.IsAny<string?>(), It.IsAny<string?>()));
         presenter.Setup(x => x.ConfirmStart()).Returns(true);
+        presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
         presenter.Setup(x => x.SelectTeamFilter(It.Is<IReadOnlyList<TeamFilterOption>>(teams =>
                 teams.Count == 1 && teams[0].Name == "Core Platform" &&
                 teams[0].Members.Count == 1 && teams[0].Members[0].Name == "Alice" &&
@@ -660,6 +669,7 @@ public sealed class ReportRunnerTests
             .Returns(Task.CompletedTask);
 
         var presenter = new Mock<IReportPresenter>(MockBehavior.Strict);
+        presenter.Setup(x => x.SelectDeveloperDetails(false)).Returns(false);
         presenter.Setup(x => x.RenderRunSettings(
             It.Is<ReportParameters>(parameters => parameters.TeamFilter == "Core"),
             "user",
